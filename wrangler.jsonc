@@ -1,0 +1,23 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // ownsend.dev: the landing pages, the docs, the changelog and version.json, as static files behind a small Worker
+  // (src/worker.ts) that redirects the other names here and the installer's addresses to the installer.
+  // Deployed by Cloudflare on every push to main, after `npm run build`. No secrets, no storage.
+  // The installer at install.ownsend.dev is another Worker (ownsend-dev/ownsend, installer/). Never list its address
+  // here: a deploy would take it over without asking.
+  "name": "courier-site",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-11-01",
+  "preview_urls": false,
+  "assets": { "directory": "./public", "binding": "ASSETS", "not_found_handling": "404-page", "run_worker_first": true },
+  "vars": {
+    "SITE_ORIGIN": "https://ownsend.dev",
+    "INSTALLER_ORIGIN": "https://install.ownsend.dev"
+  },
+  "routes": [
+    { "pattern": "ownsend.dev", "custom_domain": true },
+    { "pattern": "www.ownsend.dev", "custom_domain": true },
+    { "pattern": "ownsend.net", "custom_domain": true },
+    { "pattern": "osend.dev", "custom_domain": true }
+  ]
+}

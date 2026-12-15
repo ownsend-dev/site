@@ -1,0 +1,43 @@
+/* The header, the footer and the page width, shared by every page of the site: index.html (with landing.css) and the
+   others (with site.css). Their markup comes from scripts/site-chrome.py; the phone menu's toggle is chrome.js. */
+.wrap { max-width: 1160px; margin: 0 auto; padding: 0 32px; }
+.skip { position: absolute; left: -9999px; }
+.skip:focus { left: 16px; top: 12px; z-index: 20; background: #1c1a17; color: #f6f1e7; padding: 8px 14px; border-radius: 6px; }
+
+header.top { position: relative; border-bottom: 1px solid #1c1a1726; font-family: ui-sans-serif, -apple-system, "Segoe UI", system-ui, sans-serif; }
+header.top .wrap { display: flex; align-items: center; justify-content: space-between; height: 68px; }
+header.top .logo { display: flex; gap: 10px; align-items: center; color: #1c1a17; font: 700 22px ui-serif, "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; text-decoration: none; }
+header.top .logo svg { width: 28px; height: 28px; }
+nav.menu { display: flex; align-items: center; gap: 28px; font-size: 15px; font-weight: 500; line-height: 1.5; }
+nav.menu a { color: #1c1a17; text-decoration: none; white-space: nowrap; }
+nav.menu a:hover, nav.menu a[aria-current="page"] { color: #b0360f; }
+nav.menu .gh { display: inline-flex; align-items: center; gap: 7px; padding-left: 22px; border-left: 1px solid #1c1a1726; }
+nav.menu .gh svg { transition: transform .2s; }
+nav.menu .gh:hover svg { transform: rotate(-8deg); }
+.menu-btn { display: none; background: none; border: 1px solid #1c1a17; border-radius: 6px; padding: 6px 12px; font: 600 14px ui-sans-serif, -apple-system, "Segoe UI", system-ui, sans-serif; color: #1c1a17; cursor: pointer; }
+
+footer.site { margin-top: 0; border-top: 1px solid #1c1a1726; padding: 28px 0 40px; font: 14px/1.55 ui-sans-serif, -apple-system, "Segoe UI", system-ui, sans-serif; color: #655e52; }
+footer.site .wrap { display: flex; flex-wrap: wrap; gap: 10px 22px; justify-content: space-between; }
+footer.site nav { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+footer.site a { color: inherit; text-decoration: underline; text-decoration-color: #1c1a1740; text-underline-offset: 3px; }
+footer.site a:hover { color: #1c1a17; }
+
+@media (max-width: 760px) and (min-width: 681px) {
+  nav.menu { gap: 18px; font-size: 14px; }
+  nav.menu .gh { padding-left: 16px; }
+}
+@media (max-width: 680px) {
+  .menu-btn { display: block; }
+  nav.menu { display: none; position: absolute; top: 68px; left: 0; right: 0; z-index: 5; flex-direction: column; align-items: stretch; gap: 0; background: #f6f1e7; border-bottom: 1px solid #1c1a1726; }
+  nav.menu.open { display: flex; }
+  nav.menu a { padding: 14px 32px; border-top: 1px solid #1c1a1726; }
+  nav.menu .gh { border-left: 0; padding-left: 32px; }
+  .no-js .menu-btn { display: none; }
+  .no-js nav.menu { display: flex; position: static; flex-direction: row; flex-wrap: wrap; gap: 4px 16px; border: 0; background: none; }
+  .no-js nav.menu a { padding: 0; border: 0; }
+  .no-js header.top .wrap { height: auto; min-height: 68px; padding-block: 12px; flex-wrap: wrap; gap: 8px 16px; }
+}
+@media (max-width: 600px) {
+  .wrap { padding: 0 20px; }
+  nav.menu a, nav.menu .gh { padding-left: 20px; padding-right: 20px; }
+}

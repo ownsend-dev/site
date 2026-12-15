@@ -1,0 +1,9 @@
+---
+// Starlight's head, and the page's Markdown twin (docs/scripts/llms.mjs writes it beside the page). Not on the
+// 404 page, which has none.
+import Default from "@astrojs/starlight/components/Head.astro";
+const here = Astro.url.pathname.endsWith("/") ? Astro.url.pathname : `${Astro.url.pathname}/`;
+const twin = /\/404\/?$/.test(Astro.url.pathname) ? "" : `${here}index.md`;
+---
+<Default {...Astro.props}><slot /></Default>
+{twin && <link rel="alternate" type="text/markdown" href={twin} />}

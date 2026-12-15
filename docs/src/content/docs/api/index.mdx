@@ -1,0 +1,53 @@
+---
+title: API reference
+description: "Everything an app can do against an Ownsend install with its key."
+sidebar:
+  order: 0
+  label: Overview
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+import Sample from '../../../components/Sample.astro';
+
+Everything an app can do against an Ownsend install with its key. The base URL is your Worker's host plus `/api`; `ownsend.example.com` stands in for it on these pages. Every response under `/api/*` carries an `X-Ownsend-Request-Id` header. The current API version is `2026-12-01`; see [Versioning](/docs/api/versioning/).
+
+| Page | What it covers |
+|---|---|
+| [Authentication](/docs/api/auth/) | Bearer keys, `os_live_` and `os_test_` |
+| [Sandbox keys](/docs/api/sandbox/) | Test keys that go through every check and send nothing |
+| [Send an email](/docs/api/send/) | `POST /api/emails`, fields, responses, idempotency |
+| [Templates](/docs/api/templates/) | Send a published template with variables |
+| [Send a batch](/docs/api/batch/) | `POST /api/emails/batch` |
+| [Schedule an email](/docs/api/schedule/) | `scheduled_at`, reschedule, cancel |
+| [Get an email](/docs/api/get/) | `GET /api/emails/{id}` |
+| [Webhooks](/docs/api/webhooks/) | Events, envelope, signature verification, retries |
+| [Inbound](/docs/api/inbound/) | Received mail: webhook payload, reading and polling with the key |
+| [Errors](/docs/api/errors/) | The error envelope and every code |
+| [Compatibility](/docs/api/compat/) | What matches Resend and what differs |
+| [Versioning](/docs/api/versioning/) | How the API changes |
+
+Agents reach the same API as tools through the [MCP servers](/docs/mcp/). The owner's [alerts](/docs/run/alerts/), with their own webhook, are under Run Ownsend.
+
+## Using an SDK
+
+The examples on these pages come in curl, TypeScript, Go and Python; pick one and every page follows. The SDK examples use a client made once, like this:
+
+<Tabs syncKey="lang">
+  <TabItem label="TypeScript">
+
+<Sample lang="ts" name="client" />
+
+  </TabItem>
+  <TabItem label="Go">
+
+<Sample lang="go" name="client" />
+
+  </TabItem>
+  <TabItem label="Python">
+
+<Sample lang="py" name="client" />
+
+  </TabItem>
+</Tabs>
+
+Install with `npm install ownsend`, `go get github.com/ownsend-dev/ownsend-go` or `pip install ownsend`; the [TypeScript](/docs/sdks/typescript/), [Go](/docs/sdks/go/) and [Python](/docs/sdks/python/) pages have the rest.

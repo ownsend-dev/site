@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ownsend vs Resend: a self-hosted Resend alternative</title>
+<meta name="description" content="Resend is a hosted email API; Ownsend is an open-source Worker on your own Cloudflare account with a Resend-compatible send API. Features, prices, how to move.">
+<link rel="canonical" href="https://ownsend.dev/vs/resend/">
+<meta name="theme-color" content="#f6f1e7">
+<meta property="og:site_name" content="Ownsend">
+<meta property="og:title" content="Ownsend vs Resend: a self-hosted Resend alternative">
+<meta property="og:description" content="Resend is a hosted email API; Ownsend is an open-source Worker on your own Cloudflare account with a Resend-compatible send API. Features, prices, how to move.">
+<meta property="og:url" content="https://ownsend.dev/vs/resend/">
+<meta property="og:type" content="article">
+<meta property="og:image" content="https://ownsend.dev/og.png?v=4">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Ownsend vs Resend: a self-hosted Resend alternative">
+<meta name="twitter:description" content="Resend is a hosted email API; Ownsend is an open-source Worker on your own Cloudflare account with a Resend-compatible send API. Features, prices, how to move.">
+<meta name="twitter:image" content="https://ownsend.dev/og.png?v=4">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script>document.documentElement.className = "js";</script>
+<link rel="stylesheet" href="/chrome.css">
+<script src="/chrome.js" defer onerror="document.documentElement.className = 'no-js'"></script>
+<link rel="stylesheet" href="/site.css">
+<script src="/site.js" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ownsend", "item": "https://ownsend.dev/"}, {"@type": "ListItem", "position": 2, "name": "Comparisons", "item": "https://ownsend.dev/vs/"}, {"@type": "ListItem", "position": 3, "name": "Ownsend vs Resend", "item": "https://ownsend.dev/vs/resend/"}]}</script>
+</head>
+<body>
+<!-- site-chrome:header -->
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="/"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="3" y="7" width="26" height="18" rx="3"/><path d="M4 9l12 9 12-9"/></svg>Ownsend</a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+    <nav class="menu" id="menu" aria-label="Main"><a href="/#features">Features</a><a href="/#cost">Pricing</a><a href="/#install">Install</a><a href="/docs/">Docs</a><a href="/#faq">Questions</a><a class="gh" href="https://github.com/ownsend-dev/ownsend"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a></nav>
+  </div>
+</header>
+<!-- /site-chrome:header -->
+<div class="wrap">
+<main id="main" class="ref article">
+  <section class="hero">
+    <p class="eyebrow">Comparison · December 2026</p>
+    <h1>Ownsend vs Resend</h1>
+    <p class="lead">A Resend-compatible send API, and a different place for your mail to live. What each one does, what each one costs at four volumes, and how to move an app across.</p>
+  </section>
+
+  <section>
+    <h2>The short version</h2>
+    <p>Resend is a hosted email API: you get a key, your mail goes through Resend's infrastructure, and you pay Resend per plan. Ownsend is software you deploy on your own Cloudflare account: your mail goes through Cloudflare's Email Service under your name, and you pay Cloudflare only. The API shape is the same, so an app written for Resend's SDKs talks to Ownsend by changing the base URL and the key.</p>
+    <p>Pick Resend when you want a company behind your email, templates and broadcasts in one place, and support you can escalate to. Pick Ownsend when you want the mail, the log and the keys on an account you control, no per-seat or per-plan fee, and you are already on Cloudflare.</p>
+  </section>
+
+  <section>
+    <h2>Side by side</h2>
+    <div class="wrapper"><table>
+      <thead><tr><th></th><th>Resend</th><th>Ownsend</th></tr></thead>
+      <tbody>
+        <tr><td>What it is</td><td>Hosted email API and dashboard</td><td>Open-source Worker you deploy on your Cloudflare account</td></tr>
+        <tr><td>Who runs the mail</td><td>Resend, multi-region</td><td>Cloudflare Email Service, from your account</td></tr>
+        <tr><td>Who pays whom</td><td>You pay Resend per plan</td><td>You pay Cloudflare only; Ownsend is free</td></tr>
+        <tr><td>Source</td><td>Closed</td><td>MIT, <a href="https://github.com/ownsend-dev/ownsend">on GitHub</a></td></tr>
+        <tr><td>Tenancy</td><td>Teams, many users, SSO add-on</td><td>Single owner; signs in with a passkey, Cloudflare, or Cloudflare Access</td></tr>
+        <tr><td>Send API</td><td><code>POST /emails</code></td><td><code>POST /api/emails</code>, same body and headers (<a href="/docs/api/compat/">compatibility notes</a>)</td></tr>
+        <tr><td>SDKs</td><td>Official SDKs for 13 languages, SMTP relay</td><td>SDKs for TypeScript, Go and Python; Resend's SDKs with a base URL override; any HTTPS client; no SMTP</td></tr>
+        <tr><td>Keys</td><td>Per team, with permissions</td><td>One per app, with sender grants, daily budget and burst limit</td></tr>
+        <tr><td>Send log</td><td>Emails view, 30-day retention on self-serve plans</td><td>Every recipient's state with Cloudflare's delivery events, retention you set (metadata up to 365 days)</td></tr>
+        <tr><td>Inbound</td><td>Included; received mail counts against the quota; 3 inboxes, more at $1 a month each</td><td>Rules per domain: forward to a verified address, store, or deliver to a webhook; unlimited and free on Cloudflare</td></tr>
+        <tr><td>Suppressions</td><td>Managed by Resend</td><td>Cloudflare's account list, synced both ways; refused before a send costs reputation</td></tr>
+        <tr><td>Webhooks</td><td>1 to 10 endpoints by plan, signed</td><td>One per app, HMAC-signed, retried for 24 hours, replay from the dashboard</td></tr>
+        <tr><td>Templates and broadcasts</td><td>Template editor, React Email, broadcasts to contacts</td><td><a href="/docs/api/templates/">Templates</a> written in the dashboard, with versions; no React Email, no broadcasts</td></tr>
+        <tr><td>Dedicated IPs</td><td>Add-on on Scale</td><td>Not offered by Cloudflare Email Service</td></tr>
+        <tr><td>Support</td><td>Tickets, Slack channel and SLA on higher plans</td><td>GitHub issues</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <h2>What it costs</h2>
+    <div class="wrapper"><table>
+      <thead><tr><th>Monthly volume</th><th>Resend</th><th>Ownsend on Cloudflare</th></tr></thead>
+      <tbody>
+        <tr><td>Up to 3,000</td><td>$0 (Free: 100 a day, 30-day log, 3 domains)</td><td>$5 (Workers Paid)</td></tr>
+        <tr><td>20,000</td><td>$20 (Pro, 50,000 included)</td><td>$5 + $5.95 = $10.95</td></tr>
+        <tr><td>100,000</td><td>$35 (Pro) or $90 (Scale)</td><td>$5 + $33.95 = $38.95</td></tr>
+        <tr><td>500,000</td><td>$350 (Scale)</td><td>$5 + $173.95 = $178.95</td></tr>
+      </tbody>
+    </table></div>
+    <p>Cloudflare's Workers Paid plan is $5 a month and includes 3,000 outbound messages, then $0.35 per 1,000. Hard bounces count; sends Ownsend refuses do not. Inbound is free. On the Workers Free plan Cloudflare delivers only to addresses verified on the account, enough to try Ownsend, not to reach customers. Resend's overage is $0.90 per 1,000 on Pro and must be switched on; the Free plan stops at 3,000. Prices as published by both companies in December 2026 (<a href="https://developers.cloudflare.com/email-service/platform/pricing/">Cloudflare</a>, <a href="https://resend.com/pricing">Resend</a>); check the current pages.</p>
+  </section>
+
+  <section>
+    <h2>Moving an app from Resend to Ownsend</h2>
+    <ol>
+      <li>Install Ownsend: sign in with Cloudflare on <a href="https://install.ownsend.dev/install/">the installer</a>, then add <code>mail.yourdomain</code> and send the test.</li>
+      <li>Create an app in Ownsend and copy its key. Grant it the sender it uses.</li>
+      <li>In your code, point the Resend SDK at your Ownsend host and swap the key. Node: <code>new Resend(key, { baseUrl: "https://ownsend.yourdomain/api" })</code>, or set <code>RESEND_BASE_URL</code>. Everything on <code>POST /emails</code> that Ownsend does not support answers <code>422</code> with the field named (<a href="/docs/api/compat/">list</a>).</li>
+      <li>Set the app's webhook if you consumed Resend's events. The event names differ; the payloads are documented <a href="/docs/api/webhooks/">here</a>.</li>
+      <li>Move or re-add suppressed addresses: export them from Resend, add them in Ownsend's Suppressions page.</li>
+    </ol>
+  </section>
+
+  <section id="sdk">
+    <h2>Tested with Resend's own SDK</h2>
+    <p>Every Ownsend release runs Resend's Node SDK (<code>resend</code> 6.43.1) against Ownsend with only the base URL and the key changed, and a weekly job tries the newest SDK. The tests are <a href="https://github.com/ownsend-dev/ownsend/blob/main/test/cr48-resend-sdk.test.ts">in the repository</a>.</p>
+    <div class="wrapper"><table>
+      <thead><tr><th>SDK call</th><th>Ownsend</th></tr></thead>
+      <tbody>
+        <tr><td><code>emails.send</code></td><td>Supported: from, to, cc, bcc, replyTo, subject, html, text, headers, tags, attachments</td></tr>
+        <tr><td><code>emails.send</code> with <code>idempotencyKey</code></td><td>Supported: the same request returns the first id and sends once; a different body with the same key is refused (409)</td></tr>
+        <tr><td><code>emails.get</code></td><td>Supported, in Resend's shape, with Ownsend's per-recipient status added</td></tr>
+        <tr><td>Errors</td><td>Supported: the SDK reads <code>statusCode</code>, <code>name</code> and <code>message</code> as it does from Resend</td></tr>
+        <tr><td><code>batch.send</code></td><td>Supported: up to 100 emails, strict and permissive validation, idempotency; no attachments, as on Resend</td></tr>
+        <tr><td><code>emails.send</code> with <code>scheduledAt</code>, <code>emails.update</code>, <code>emails.cancel</code></td><td>Supported: ISO 8601 or words, up to 30 days ahead; reschedule and cancel until it leaves; <code>last_event</code> reads <code>scheduled</code>, then <code>canceled</code></td></tr>
+        <tr><td><code>emails.list</code></td><td>Not yet; the dashboard and the owner's agent tools search the log</td></tr>
+        <tr><td><code>emails.send</code> with a template</td><td>Supported: the template's id or alias and its variables, in Resend's shape; templates are written in the dashboard, not through <code>/templates</code></td></tr>
+        <tr><td>Contacts, audiences, broadcasts</td><td>Not offered: Ownsend is for transactional mail only</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <h2>Other comparisons</h2>
+    <p>Ownsend next to <a href="/vs/usesend/">useSend</a>, <a href="/vs/emailflare/">EmailFlare</a>, <a href="/vs/cfmail/">cfmail</a>, <a href="/vs/flowmails/">Flowmails</a>. <a href="/vs/">All comparisons</a>.</p>
+    <p class="meta">Ownsend is an independent open-source project, not affiliated with, endorsed by or sponsored by Resend. The name Resend belongs to its owner and is used here only to describe and compare the two products.</p>
+  </section>
+
+  <section class="cta-end">
+    <h2>Try Ownsend on your account</h2>
+    <p class="sub">Sign in with Cloudflare and the installer creates the Worker, database, storage, queues and Ownsend's own API token on your account. About five minutes, nothing to run.</p>
+    <div class="cta"><a class="btn btn-primary" href="https://install.ownsend.dev/install/login">Install with Cloudflare</a><a class="btn" href="/#install">What happens next</a></div>
+  </section>
+</main>
+</div>
+<!-- site-chrome:footer -->
+<footer class="site">
+  <div class="wrap">
+    <span>Ownsend is open source · <a href="https://github.com/ownsend-dev/ownsend">source</a> · <a href="https://amenophis.dev">amenophis.dev</a></span>
+    <nav aria-label="Footer"><a href="/changelog/">Changelog</a><a href="/docs/">Docs</a><a href="/docs/api/">API reference</a><a href="/guides/send-email-from-cloudflare-workers/">Guides</a><a href="/vs/resend/" aria-current="page">vs Resend</a><a href="/vs/">All comparisons</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></nav>
+  </div>
+</footer>
+<!-- /site-chrome:footer -->
+<!-- Cloudflare Web Analytics --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "4a441451ade6453483b8a2b899be379a"}'></script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+---
+title: Send a batch
+description: "POST /api/emails/batch: send 1 to 100 emails in one request and get their ids in request order."
+sidebar:
+  order: 5
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+import Sample from '../../../components/Sample.astro';
+
+`POST /api/emails/batch` takes a JSON array of 1 to 100 emails, each with the fields of [POST /api/emails](/docs/api/send/) except `attachments` and at most 1 MiB, and returns their ids in request order. Resend's SDKs call it as `batch.send`.
+
+<Tabs syncKey="lang">
+  <TabItem label="curl">
+
+```bash title="Request"
+curl https://ownsend.example.com/api/emails/batch \
+  -H "Authorization: Bearer os_live_…" \
+  -H "Content-Type: application/json" \
+  -d '[
+    { "from": "Shop <noreply@mail.example.com>", "to": "ann@example.org", "subject": "Your receipt", "text": "Thanks" },
+    { "from": "Shop <noreply@mail.example.com>", "to": "bo@example.org", "subject": "Your receipt", "text": "Thanks" }
+  ]'
+```
+
+  </TabItem>
+  <TabItem label="TypeScript">
+
+<Sample lang="ts" name="batch" />
+
+  </TabItem>
+  <TabItem label="Go">
+
+<Sample lang="go" name="batch" />
+
+  </TabItem>
+  <TabItem label="Python">
+
+<Sample lang="py" name="batch" />
+
+  </TabItem>
+</Tabs>
+
+```json title="Response"
+{ "data": [ { "id": "em_01M9…" }, { "id": "em_01M9…" } ] }
+```
+
+- Every email is checked and admitted (charged to the budget, written to the Log) before the reply, then sent within seconds by Ownsend's queue. Until then [GET](/docs/api/get/) shows it with `ownsend.status` `accepted`.
+- **Strict** (the default, header `x-batch-validation: strict`): every email is checked first, and the batch as a whole against the app's daily budget and per-minute burst. One refusal refuses the batch with that email's error, its message starting `emails[i]:`, and nothing is sent.
+- **Permissive** (`x-batch-validation: permissive`): the emails that pass are sent; the others are listed as `"errors": [{ "index", "message" }]` next to `data`.
+- An email Cloudflare refuses, or one the owner stops while it waits (kill switch, paused app, domain no longer sendable), keeps its id; its state becomes `failed` in [GET](/docs/api/get/) and an `email.failed` webhook is sent. Stopped emails are refunded.
+- `Idempotency-Key` covers each email by its position for 24 hours: a retried batch returns the same ids and sends nothing again, and a changed email at the same position is `409 invalid_idempotent_request`. Without the header, the same batch posted again within 60 seconds is replayed, while identical emails inside one batch are separate sends.
+- An email in a batch may carry its own `scheduled_at`; it waits for its time while the others go at once.

@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://ownsend.dev/sitemap.xml
+Sitemap: https://ownsend.dev/docs/sitemap-index.xml

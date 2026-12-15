@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cloudflare Email Routing to a webhook, with a Worker</title>
+<meta name="description" content="Route inbound mail on a Cloudflare domain to a Worker, parse it with postal-mime and post it as JSON to your app. Routing rules, retries, limits.">
+<link rel="canonical" href="https://ownsend.dev/guides/cloudflare-email-routing-to-webhook/">
+<meta name="theme-color" content="#f6f1e7">
+<meta property="og:site_name" content="Ownsend">
+<meta property="og:title" content="Cloudflare Email Routing to a webhook, with a Worker">
+<meta property="og:description" content="Route inbound mail on a Cloudflare domain to a Worker, parse it with postal-mime and post it as JSON to your app. Routing rules, retries, limits.">
+<meta property="og:url" content="https://ownsend.dev/guides/cloudflare-email-routing-to-webhook/">
+<meta property="og:type" content="article">
+<meta property="og:image" content="https://ownsend.dev/og.png?v=4">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Cloudflare Email Routing to a webhook, with a Worker">
+<meta name="twitter:description" content="Route inbound mail on a Cloudflare domain to a Worker, parse it with postal-mime and post it as JSON to your app. Routing rules, retries, limits.">
+<meta name="twitter:image" content="https://ownsend.dev/og.png?v=4">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script>document.documentElement.className = "js";</script>
+<link rel="stylesheet" href="/chrome.css">
+<script src="/chrome.js" defer onerror="document.documentElement.className = 'no-js'"></script>
+<link rel="stylesheet" href="/site.css">
+<script src="/site.js" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ownsend", "item": "https://ownsend.dev/"}, {"@type": "ListItem", "position": 2, "name": "Email Routing to a webhook", "item": "https://ownsend.dev/guides/cloudflare-email-routing-to-webhook/"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "HowTo", "name": "Cloudflare Email Routing to a webhook", "step": [{"@type": "HowToStep", "name": "Write a Worker with an email handler"}, {"@type": "HowToStep", "name": "Set the secret and the URL"}, {"@type": "HowToStep", "name": "Route addresses to the Worker"}, {"@type": "HowToStep", "name": "Test it"}]}</script>
+</head>
+<body>
+<!-- site-chrome:header -->
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="/"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="3" y="7" width="26" height="18" rx="3"/><path d="M4 9l12 9 12-9"/></svg>Ownsend</a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+    <nav class="menu" id="menu" aria-label="Main"><a href="/#features">Features</a><a href="/#cost">Pricing</a><a href="/#install">Install</a><a href="/docs/">Docs</a><a href="/#faq">Questions</a><a class="gh" href="https://github.com/ownsend-dev/ownsend"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a></nav>
+  </div>
+</header>
+<!-- /site-chrome:header -->
+<div class="wrap">
+<main id="main" class="ref article">
+  <section class="hero">
+    <p class="eyebrow">Guide · December 2026</p>
+    <h1>Cloudflare Email Routing to a webhook</h1>
+    <p class="lead">Inbound mail on a Cloudflare zone can land in a Worker, which parses it and posts JSON to your app. Four steps, the retry rules that matter, and the parts you build next.</p>
+  </section>
+
+  <section>
+    <h2>What you need</h2>
+    <ul>
+      <li>A zone on Cloudflare for the receiving domain. Email Routing is free on every plan, inbound is unlimited.</li>
+      <li>Email Routing enabled on the zone (dashboard: Compute, Email Service, Email Routing). Cloudflare adds the MX and SPF records.</li>
+      <li>Wrangler 4.113 or later, which can declare the routing rules in the Worker's own config.</li>
+      <li>Somewhere to receive the webhook: an HTTPS endpoint of your app.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>1. A Worker with an email handler</h2>
+    <p>Email Routing invokes <code>email()</code> once per message. The raw message is a stream you can read once, so parse it first and reuse the result. <code>postal-mime</code> does the MIME parsing and runs in Workers.</p>
+<pre data-lang="bash" data-title="Terminal"><code>npm install postal-mime</code></pre>
+<pre data-lang="js" data-title="src/index.ts"><code>import PostalMime from "postal-mime";
+
+export default {
+  async email(message, env, ctx) {
+    if (message.rawSize &gt; 25 * 1024 * 1024) { message.setReject("Message too large"); return; }
+    const parsed = await PostalMime.parse(message.raw);
+    const payload = {
+      envelope: { from: message.from, to: message.to },
+      subject: parsed.subject ?? "",
+      from: parsed.from, to: parsed.to, cc: parsed.cc,
+      text: parsed.text ?? null,
+      html: parsed.html ?? null,
+      attachments: parsed.attachments.map((a) =&gt; ({ filename: a.filename, mimeType: a.mimeType, size: a.content.byteLength })),
+      messageId: message.headers.get("message-id"),
+    };
+    const res = await fetch(env.WEBHOOK_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Webhook-Secret": env.WEBHOOK_SECRET },
+      body: JSON.stringify(payload),
+    });
+    // A throw makes Cloudflare answer the sending server with a temporary error, so it retries later.
+    if (!res.ok) throw new Error(`webhook answered ${res.status}`);
+  },
+} satisfies ExportedHandler&lt;Env&gt;;</code></pre>
+    <p>Two rules from the handler docs worth keeping: rethrow errors instead of calling <code>setReject</code> for a transient failure (reject is a permanent 5xx for the sender), and make the handler idempotent, because a retry can invoke it again for the same message.</p>
+  </section>
+
+  <section>
+    <h2>2. The secret and the URL</h2>
+<pre data-lang="bash" data-title="Terminal"><code>npx wrangler secret put WEBHOOK_SECRET
+npx wrangler secret put WEBHOOK_URL</code></pre>
+    <p>The receiver compares the header with its copy of the secret. For a signature instead of a shared secret, HMAC the body with the secret and send the hex in a header; the <a href="/docs/api/webhooks/">Ownsend webhook contract</a> shows one way to do that with a timestamp against replays.</p>
+  </section>
+
+  <section>
+    <h2>3. Route addresses to the Worker</h2>
+    <p>Rules live in the Worker config since Wrangler 4.113: list the addresses, deploy, and Wrangler creates or reconciles the Email Routing rules. A wildcard local part is a catch-all for the domain.</p>
+<pre data-lang="json" data-title="wrangler.jsonc"><code>{
+  "name": "inbound",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "addresses": ["support@yourdomain.com", "*@mail.yourdomain.com"]
+}</code></pre>
+<pre data-lang="bash" data-title="Terminal"><code>npx wrangler deploy --dry-run   # validates the addresses
+npx wrangler deploy</code></pre>
+    <p>The same rules can be made by hand under Routing Rules with the action "Send to a Worker". Named rules win over the catch-all.</p>
+  </section>
+
+  <section>
+    <h2>4. Test it</h2>
+    <p>Send a message from any mailbox to one of the addresses. The webhook receives the JSON within a few seconds; the Worker's logs (<code>npx wrangler tail</code>) show the invocation. If the receiver is down, the sending server retries on its own schedule, usually within minutes.</p>
+  </section>
+
+  <section>
+    <h2>What this does not cover</h2>
+    <ul>
+      <li><strong>Attachments.</strong> The payload above lists them but does not carry the bytes. Put them in R2 and send signed links, or inline them base64 if they are small.</li>
+      <li><strong>Forwarding and storing.</strong> <code>message.forward()</code> sends the original on to a verified destination address; storing the raw message for later needs R2 and a record of where it went.</li>
+      <li><strong>Retries you control.</strong> A failed webhook is retried by the sending mail server, not by you. For an outbox with backoff, a dead-letter list and replay, you keep a queue.</li>
+      <li><strong>Several domains, several receivers.</strong> One Worker per rule set, or a table that maps address to action.</li>
+    </ul>
+    <p>Ownsend ships those parts: <a href="/docs/run/inbound-rules/">per-domain rules</a> with forward, store or webhook as the action, the parsed message plus signed attachment links in the payload, HMAC-signed deliveries retried six times over the following day, with replay from the dashboard, and the raw message kept in R2 for the retention you set. The <a href="/docs/api/inbound/">inbound payload</a> is documented with the rest of the API.</p>
+  </section>
+
+  <section class="cta-end">
+    <h2>Or let Ownsend do this for every app</h2>
+    <p class="sub">One click deploys it on your account; the wizard connects your token, adds a sending domain and sends a test. Each app then gets a key, a Resend-compatible endpoint, a send log, inbound rules and the suppression list.</p>
+    <div class="cta"><a class="btn btn-primary" href="https://deploy.workers.cloudflare.com/?url=https://github.com/ownsend-dev/ownsend/tree/release">Deploy to Cloudflare</a><a class="btn" href="/#install">What happens next</a></div>
+  </section>
+</main>
+</div>
+<!-- site-chrome:footer -->
+<footer class="site">
+  <div class="wrap">
+    <span>Ownsend is open source · <a href="https://github.com/ownsend-dev/ownsend">source</a> · <a href="https://amenophis.dev">amenophis.dev</a></span>
+    <nav aria-label="Footer"><a href="/changelog/">Changelog</a><a href="/docs/">Docs</a><a href="/docs/api/">API reference</a><a href="/guides/send-email-from-cloudflare-workers/">Guides</a><a href="/vs/resend/">vs Resend</a><a href="/vs/">All comparisons</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></nav>
+  </div>
+</footer>
+<!-- /site-chrome:footer -->
+<!-- Cloudflare Web Analytics --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "4a441451ade6453483b8a2b899be379a"}'></script>
+</body>
+</html>

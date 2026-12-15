@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Send email from Cloudflare Workers: binding and REST API</title>
+<meta name="description" content="Enable Email Sending on a domain, add the send_email binding, send from a Worker or over the REST API, and what Cloudflare leaves to you.">
+<link rel="canonical" href="https://ownsend.dev/guides/send-email-from-cloudflare-workers/">
+<meta name="theme-color" content="#f6f1e7">
+<meta property="og:site_name" content="Ownsend">
+<meta property="og:title" content="Send email from Cloudflare Workers: binding and REST API">
+<meta property="og:description" content="Enable Email Sending on a domain, add the send_email binding, send from a Worker or over the REST API, and what Cloudflare leaves to you.">
+<meta property="og:url" content="https://ownsend.dev/guides/send-email-from-cloudflare-workers/">
+<meta property="og:type" content="article">
+<meta property="og:image" content="https://ownsend.dev/og.png?v=4">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Send email from Cloudflare Workers: binding and REST API">
+<meta name="twitter:description" content="Enable Email Sending on a domain, add the send_email binding, send from a Worker or over the REST API, and what Cloudflare leaves to you.">
+<meta name="twitter:image" content="https://ownsend.dev/og.png?v=4">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script>document.documentElement.className = "js";</script>
+<link rel="stylesheet" href="/chrome.css">
+<script src="/chrome.js" defer onerror="document.documentElement.className = 'no-js'"></script>
+<link rel="stylesheet" href="/site.css">
+<script src="/site.js" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ownsend", "item": "https://ownsend.dev/"}, {"@type": "ListItem", "position": 2, "name": "Send email from Cloudflare Workers", "item": "https://ownsend.dev/guides/send-email-from-cloudflare-workers/"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "HowTo", "name": "Send email from Cloudflare Workers", "step": [{"@type": "HowToStep", "name": "Enable Email Sending on the domain"}, {"@type": "HowToStep", "name": "Add the send_email binding"}, {"@type": "HowToStep", "name": "Call env.EMAIL.send()"}, {"@type": "HowToStep", "name": "Or send over the REST API"}]}</script>
+</head>
+<body>
+<!-- site-chrome:header -->
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="/"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="3" y="7" width="26" height="18" rx="3"/><path d="M4 9l12 9 12-9"/></svg>Ownsend</a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+    <nav class="menu" id="menu" aria-label="Main"><a href="/#features">Features</a><a href="/#cost">Pricing</a><a href="/#install">Install</a><a href="/docs/">Docs</a><a href="/#faq">Questions</a><a class="gh" href="https://github.com/ownsend-dev/ownsend"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a></nav>
+  </div>
+</header>
+<!-- /site-chrome:header -->
+<div class="wrap">
+<main id="main" class="ref article">
+  <section class="hero">
+    <p class="eyebrow">Guide · December 2026</p>
+    <h1>Send email from Cloudflare Workers</h1>
+    <p class="lead">Cloudflare Email Service sends transactional mail from a Worker binding or one REST call. Five steps from an empty zone to a delivered message, with the exact field names, then what you still have to build around it.</p>
+  </section>
+
+  <section>
+    <h2>What you need</h2>
+    <ul>
+      <li>A Cloudflare account on the <strong>Workers Paid</strong> plan ($5 a month). On the Free plan Email Sending delivers only to addresses verified on the account, which is fine for the steps below but not for customers.</li>
+      <li>A zone on Cloudflare for the domain you send from. A subdomain such as <code>mail.yourdomain.com</code> keeps the sending reputation apart from your root domain.</li>
+      <li>Wrangler 4 and a Worker project (<code>npm create cloudflare@latest</code> if you have none).</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>1. Enable Email Sending on the domain</h2>
+    <p>Cloudflare adds the DNS records itself (SPF, two DKIM records, DMARC, a MAIL FROM subdomain) when the zone is on the same account.</p>
+<pre data-lang="bash" data-title="Terminal"><code>npx wrangler email sending enable mail.yourdomain.com
+npx wrangler email sending list</code></pre>
+    <p>Wait for the list to show the domain as verified. The same two commands exist in the dashboard under Compute, Email Service, Email Sending.</p>
+  </section>
+
+  <section>
+    <h2>2. Add the binding</h2>
+    <p>The binding is how a Worker sends without an API token. Nothing else to configure; restrictions on senders and recipients are optional attributes on the same block.</p>
+<pre data-lang="json" data-title="wrangler.jsonc"><code>{
+  "name": "my-worker",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "send_email": [{ "name": "EMAIL" }]
+}</code></pre>
+    <p>Run <code>npx wrangler types</code> so <code>env.EMAIL</code> is typed.</p>
+  </section>
+
+  <section>
+    <h2>3. Send</h2>
+    <p>One call. <code>from</code> must be on the domain you enabled; <code>to</code>, <code>cc</code> and <code>bcc</code> together take up to 50 addresses; the whole message with attachments stays under 25 MiB. A name goes with the address as <code>{ email, name }</code>.</p>
+<pre data-lang="js" data-title="src/index.ts"><code>export default {
+  async fetch(request: Request, env: Env): Promise&lt;Response&gt; {
+    try {
+      const { messageId } = await env.EMAIL.send({
+        from: { email: "noreply@mail.yourdomain.com", name: "Shop" },
+        to: "ann@example.org",
+        subject: "Your receipt",
+        html: "&lt;p&gt;Thanks for your order.&lt;/p&gt;",
+        text: "Thanks for your order.",
+      });
+      return Response.json({ id: messageId });
+    } catch (e) {
+      // e.code is a string such as E_SENDER_NOT_VERIFIED or E_TOO_MANY_RECIPIENTS
+      return Response.json({ error: (e as { code?: string }).code ?? "send_failed" }, { status: 502 });
+    }
+  },
+} satisfies ExportedHandler&lt;Env&gt;;</code></pre>
+    <p>The binding answers with the message id only. Delivery, bounces and complaints arrive later as events; see step 5.</p>
+  </section>
+
+  <section>
+    <h2>4. Or send over HTTPS from anywhere</h2>
+    <p>The same send is one REST call, which is what an app outside Workers uses. It needs an API token with the Email Sending permission on the account.</p>
+<pre data-lang="bash" data-title="Request"><code>curl https://api.cloudflare.com/client/v4/accounts/$ACCOUNT_ID/email/sending/send \
+  -H "Authorization: Bearer $CF_API_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "from": "noreply@mail.yourdomain.com",
+    "to": ["ann@example.org"],
+    "subject": "Your receipt",
+    "html": "&lt;p&gt;Thanks for your order.&lt;/p&gt;",
+    "text": "Thanks for your order."
+  }'</code></pre>
+<pre data-lang="json" data-title="Response"><code>{
+  "success": true,
+  "result": {
+    "message_id": "<…@mail.yourdomain.com>",
+    "delivered": ["ann@example.org"],
+    "queued": [],
+    "permanent_bounces": [],
+    "suppressed_recipients": []
+  }
+}</code></pre>
+    <p>Note the two spellings: the binding returns <code>messageId</code>, the REST API <code>message_id</code>. The REST answer also names which recipients were queued, delivered at once, bounced permanently, or skipped because they are on the account's suppression list.</p>
+  </section>
+
+  <section>
+    <h2>5. What Cloudflare does not do for you</h2>
+    <p>After the send you are on your own for the parts a hosted email API would include:</p>
+    <ul>
+      <li><strong>A log.</strong> Nothing stores what you sent, to whom, with what outcome. Delivery, bounce and complaint events exist, but you have to subscribe to them (an Event Subscription into a Queue) and keep them somewhere.</li>
+      <li><strong>Keys per app.</strong> One account token sends from every verified domain. To give a second app its own key with its own senders and limits, you build that layer.</li>
+      <li><strong>Suppressions.</strong> Hard bounces and complaints land on the account's suppression list, and sends to listed addresses are refused. Seeing the list, adding to it, or knowing why a recipient was skipped needs the API or the dashboard.</li>
+      <li><strong>Idempotency.</strong> A retried request sends twice. You keep the key and the outcome yourself.</li>
+    </ul>
+    <p>That layer is what Ownsend is: one Worker on the same account that gives <a href="/docs/run/apps/">each app a key</a> and a <a href="/docs/api/">Resend-compatible endpoint</a>, keeps the per-recipient log from the events, syncs the <a href="/docs/run/suppressions/">suppression list</a> both ways, and remembers idempotency keys for 24 hours.</p>
+  </section>
+
+  <section class="cta-end">
+    <h2>Or let Ownsend do this for every app</h2>
+    <p class="sub">One click deploys it on your account; the wizard connects your token, adds a sending domain and sends a test. Each app then gets a key, a Resend-compatible endpoint, a send log, inbound rules and the suppression list.</p>
+    <div class="cta"><a class="btn btn-primary" href="https://deploy.workers.cloudflare.com/?url=https://github.com/ownsend-dev/ownsend/tree/release">Deploy to Cloudflare</a><a class="btn" href="/#install">What happens next</a></div>
+  </section>
+</main>
+</div>
+<!-- site-chrome:footer -->
+<footer class="site">
+  <div class="wrap">
+    <span>Ownsend is open source · <a href="https://github.com/ownsend-dev/ownsend">source</a> · <a href="https://amenophis.dev">amenophis.dev</a></span>
+    <nav aria-label="Footer"><a href="/changelog/">Changelog</a><a href="/docs/">Docs</a><a href="/docs/api/">API reference</a><a href="/guides/send-email-from-cloudflare-workers/" aria-current="page">Guides</a><a href="/vs/resend/">vs Resend</a><a href="/vs/">All comparisons</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></nav>
+  </div>
+</footer>
+<!-- /site-chrome:footer -->
+<!-- Cloudflare Web Analytics --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "4a441451ade6453483b8a2b899be379a"}'></script>
+</body>
+</html>

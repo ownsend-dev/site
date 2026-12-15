@@ -1,0 +1,169 @@
+---
+title: Inbound
+description: "Inbound mail routed to an app: the inbound.received payload, reading a message with the API key, listing and polling."
+sidebar:
+  order: 9
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+import Sample from '../../../components/Sample.astro';
+
+Mail received on an Ownsend domain is matched against the domain's [rules](/docs/run/inbound-rules/); a rule that sends mail to an app (action `webhook`, "App" in the dashboard) makes the message that app's. An app collects it in either of two ways: its webhook URL receives it as an `inbound.received` event, or it [lists its inbound mail](/docs/api/inbound/#inbound-list) with its API key.
+
+Any active app can be a rule's target; a webhook is optional. Ownsend stores the raw message and its parsed form first, then queues the delivery when the app has an active webhook. Without one (never set, or turned off since) the message is kept as `stored` for the app to collect. In the dashboard the inbound message shows `stored`, `webhook_queued`, `webhook_delivered` or `webhook_dead`.
+
+### Payload
+
+```json title="inbound.received"
+{
+  "type": "inbound.received",
+  "id": "evt_in_01M97…",
+  "created_at": "2026-12-06T11:02:13.004Z",
+  "api_version": "2026-12-01",
+  "data": {
+    "inbound": {
+      "id": "in_01M97…",
+      "domain": "mail.example.com",
+      "received_at": "2026-12-06T11:02:13.004Z",
+      "envelope": { "from": "bob@example.org", "to": "support@mail.example.com" },
+      "from": "Bob <bob@example.org>",
+      "to": ["support@mail.example.com"], "cc": [],
+      "from_addr": { "name": "Bob", "address": "bob@example.org" }, "reply_to": [],
+      "to_addrs": [{ "name": null, "address": "support@mail.example.com" }], "cc_addrs": [],
+      "subject": "Re: invoice March",
+      "message_id": "<abc@example.org>", "date": "Sat, 6 Dec 2026 12:02:10 +0100",
+      "size_bytes": 48213,
+      "auth": { "spf": "pass", "dkim": "pass", "dmarc": "pass",
+                "details": { "spf": { "result": "pass", "domain": "example.org" },
+                             "dkim": [{ "result": "pass", "domain": "example.org", "selector": "s1" }],
+                             "dmarc": { "result": "pass", "header_from": "example.org", "policy": "reject" } } },
+      "rule": { "id": "rl_…", "name": "support" },
+      "text": "Hi, attached is the signed invoice.", "html": "<p>Hi, …</p>",
+      "truncated": false, "parsed": true, "note": null,
+      "headers": [{ "name": "Message-ID", "value": "<abc@example.org>" }, { "name": "In-Reply-To", "value": "…" }, { "name": "Received", "value": "…" }, …],
+      "headers_truncated": false,
+      "attachments": [
+        { "n": 0, "filename": "invoice.pdf", "content_type": "application/pdf", "size": 41200, "content_id": null, "related": false,
+          "url": "https://ownsend.example.com/api/inbound/in_01M97…/attachments/0?exp=1765021333&sig=…" }
+      ]
+    }
+  }
+}
+```
+
+- `envelope` is the SMTP sender and recipient; `from`, `to`, `cc` are the parsed headers. `auth` is the SPF, DKIM and DMARC result from Cloudflare's `Authentication-Results` header (`unknown` when absent). `auth.details` adds the identities Cloudflare evaluated: the SPF domain (MAIL FROM, or HELO when that is all there is), every DKIM signature with its domain and selector, the DMARC `header_from` and the published policy. Messages stored before this field was added have no `details`.
+- **What `auth` can be trusted for.** Ownsend reads only the first `Authentication-Results` whose authserv-id is `mx.cloudflare.net`. Cloudflare prepends its own evaluation to the messages it accepts and does not remove a sender's copy; Ownsend reads Cloudflare's segment only, up to the point where the platform joined the next header, so a forged `Authentication-Results`, well-formed or not, is cut off. Verified live on 7 December 2026: a message sent straight to Cloudflare's MX with that forged header and no valid SPF or DKIM was recorded as `spf=softfail, dkim=none, dmarc=fail`. The raw message keeps both headers; a receiver that parses headers itself must take the first one, not the last, which is also [Cloudflare's own guidance](https://developers.cloudflare.com/email-service/api/route-emails/email-handler/#verify-authentication-results-headers).
+- `from_addr`, `reply_to`, `to_addrs` and `cc_addrs` are the same addresses as `{ name, address }` objects, `address` lowercased; the string forms stay.
+- The payload is kept under about 60 KiB: headers are capped at 8 KiB, then `html` is dropped, then `text` is cut (it starts at most 48 KiB); `truncated` turns true when anything was removed. Threading, auto-reply and list headers (`Message-ID`, `In-Reply-To`, `References`, `Reply-To`, `Auto-Submitted`, `X-Autoreply`, `X-Autorespond`, `X-Auto-Response-Suppress`, `Precedence`, `List-Id`, `List-Unsubscribe`, `Return-Path`, `Thread-Topic`, `Thread-Index`) come first, outside the budget, and are never dropped; `headers_truncated` is true when any other header was left out or shortened. The structured address lists hold at most 100 entries and shrink to 10 under budget pressure; the string lists are never cut. The full message is one `GET /api/inbound/{id}` away.
+- `parsed` is false and `note` explains when the MIME could not be parsed; the message is then stored raw.
+- Attachment `url`s are signed links to `GET /api/inbound/{id}/attachments/{n}`. They need no API key, are minted fresh for each delivery attempt and expire 15 minutes after it; an expired or altered link is `404 not_found`. Download them when the event arrives. `url` is `null` when the install has no public hostname known to Ownsend yet.
+- At most 100 attachments are stored and listed; `note` says when more were dropped.
+
+<span id="inbound-api"></span>
+
+### Reading an inbound message with the API key
+
+An app can read any inbound message routed to it, in full, for as long as the message is stored (the inbound retention, 30 days by default). Messages of other apps, forwarded or dropped mail and expired content are `404 not_found`, never 403.
+
+| Route | Returns |
+|----|----|
+| `GET /api/inbound` | This app's inbound messages as summaries; see [Listing and polling](/docs/api/inbound/#inbound-list). |
+| `GET /api/inbound/{id}` | The whole parsed message: untruncated `text` and `html`, every header, `auth`, the structured addresses, the attachment list with keyed `url`s, `raw_url`, `expires_at`. |
+| `GET /api/inbound/{id}/raw` | The original message as `message/rfc822` (an `.eml` download). |
+| `GET /api/inbound/{id}/attachments/{n}` | One attachment. With the API key, or with the `exp`/`sig` query of a webhook link (no key needed, 15 minutes). |
+
+<Tabs syncKey="lang">
+  <TabItem label="curl">
+
+```bash title="Request"
+curl https://ownsend.example.com/api/inbound/in_01M97… \
+  -H "Authorization: Bearer os_live_…"
+```
+
+  </TabItem>
+  <TabItem label="TypeScript">
+
+<Sample lang="ts" name="inbound-get" />
+
+  </TabItem>
+  <TabItem label="Go">
+
+<Sample lang="go" name="inbound-get" />
+
+  </TabItem>
+  <TabItem label="Python">
+
+<Sample lang="py" name="inbound-get" />
+
+  </TabItem>
+</Tabs>
+
+```json title="Response"
+{
+  "object": "inbound", "id": "in_01M97…", "domain": "mail.example.com", "received_at": "2026-12-06T11:02:13.004Z",
+  "state": "webhook_delivered", "envelope": { "from": "bob@example.org", "to": "support@mail.example.com" },
+  "from": "Bob <bob@example.org>", "from_addr": { "name": "Bob", "address": "bob@example.org" }, "reply_to": [],
+  "to": ["support@mail.example.com"], "to_addrs": [{ "name": null, "address": "support@mail.example.com" }], "cc": [], "cc_addrs": [],
+  "subject": "Re: invoice March", "message_id": "<abc@example.org>", "date": "Sat, 6 Dec 2026 12:02:10 +0100", "size_bytes": 48213,
+  "auth": { "spf": "pass", "dkim": "pass", "dmarc": "pass" }, "rule": { "id": "rl_…", "name": "support" },
+  "parsed": true, "note": null,
+  "text": "Hi, attached is the signed invoice. …", "html": "<p>Hi, …</p>",
+  "headers": [{ "name": "Received", "value": "…" }, …], "headers_truncated": false,
+  "attachments": [{ "n": 0, "filename": "invoice.pdf", "content_type": "application/pdf", "size": 41200, "content_id": null, "related": false,
+                   "url": "/api/inbound/in_01M97…/attachments/0" }],
+  "raw_url": "/api/inbound/in_01M97…/raw",
+  "expires_at": "2027-01-05T11:02:13.004Z"
+}
+```
+
+The `url`s here need the API key. `headers_truncated` is true when the message had more than 200 headers or a header value longer than 8 KiB, the most Ownsend stores. Read access ends when the message's stored content expires (inbound retention).
+
+<span id="inbound-list"></span>
+
+### Listing and polling
+
+`GET /api/inbound` lists the messages routed to this app whose stored content has not expired, as summaries; read one in full with `GET /api/inbound/{id}`. It replaces the webhook for apps that cannot receive one: a script, a cron job, an app behind a firewall. No read state is kept: the client keeps a cursor.
+
+| Query | Gives |
+|----|----|
+| none, or `before=` | Newest first. `has_more` and `next_before` page back. |
+| `after=` | Oldest first, starting just after the cursor. Keep `next_after` and send it next time: each message is seen once, across pages and new arrivals. With nothing new, `next_after` is the cursor sent. `after=ic_0` starts from the oldest message still stored. |
+| `limit=` | 1 to 100, default 20. |
+
+A cursor is a `next_before` or `next_after` value, an item's `cursor`, or an inbound id of this app (`in_…`, while its record exists). Messages are ordered by when they became the app's, not by when they were received, so a message that took longer to store is not skipped by a poller that has moved past later ones.
+
+<Tabs syncKey="lang">
+  <TabItem label="curl">
+
+```bash title="Poll for new mail"
+curl "https://ownsend.example.com/api/inbound?after=ic_0&limit=50" \
+  -H "Authorization: Bearer os_live_…"
+```
+
+  </TabItem>
+  <TabItem label="TypeScript">
+
+<Sample lang="ts" name="inbound-poll" />
+
+  </TabItem>
+  <TabItem label="Go">
+
+<Sample lang="go" name="inbound-poll" />
+
+  </TabItem>
+  <TabItem label="Python">
+
+<Sample lang="py" name="inbound-poll" />
+
+  </TabItem>
+</Tabs>
+
+```json title="Response"
+{
+  "object": "list", "has_more": false, "next_after": "ic_42",
+  "data": [{ "object": "inbound", "id": "in_01M97…", "cursor": "ic_42", "received_at": "2026-12-06T11:02:13.004Z", "state": "stored",
+             "domain": "mail.example.com", "envelope": { "from": "bob@example.org", "to": "jobs@mail.example.com" },
+             "from": "Bob <bob@example.org>", "subject": "Re: invoice March", "size_bytes": 48213, "attachments": 1,
+             "expires_at": "2027-01-05T11:02:13.004Z" }]
+}
+```

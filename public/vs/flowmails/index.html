@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ownsend vs Flowmails: your Cloudflare account or theirs</title>
+<meta name="description" content="Flowmails hosts your mailboxes and database in its account and sells plans; Ownsend is a free, open-source Worker on your own Cloudflare account.">
+<link rel="canonical" href="https://ownsend.dev/vs/flowmails/">
+<meta name="theme-color" content="#f6f1e7">
+<meta property="og:site_name" content="Ownsend">
+<meta property="og:title" content="Ownsend vs Flowmails: your Cloudflare account or theirs">
+<meta property="og:description" content="Flowmails hosts your mailboxes and database in its account and sells plans; Ownsend is a free, open-source Worker on your own Cloudflare account.">
+<meta property="og:url" content="https://ownsend.dev/vs/flowmails/">
+<meta property="og:type" content="article">
+<meta property="og:image" content="https://ownsend.dev/og.png?v=4">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Ownsend vs Flowmails: your Cloudflare account or theirs">
+<meta name="twitter:description" content="Flowmails hosts your mailboxes and database in its account and sells plans; Ownsend is a free, open-source Worker on your own Cloudflare account.">
+<meta name="twitter:image" content="https://ownsend.dev/og.png?v=4">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script>document.documentElement.className = "js";</script>
+<link rel="stylesheet" href="/chrome.css">
+<script src="/chrome.js" defer onerror="document.documentElement.className = 'no-js'"></script>
+<link rel="stylesheet" href="/site.css">
+<script src="/site.js" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ownsend", "item": "https://ownsend.dev/"}, {"@type": "ListItem", "position": 2, "name": "Comparisons", "item": "https://ownsend.dev/vs/"}, {"@type": "ListItem", "position": 3, "name": "Ownsend vs Flowmails", "item": "https://ownsend.dev/vs/flowmails/"}]}</script>
+</head>
+<body>
+<!-- site-chrome:header -->
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="/"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="3" y="7" width="26" height="18" rx="3"/><path d="M4 9l12 9 12-9"/></svg>Ownsend</a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+    <nav class="menu" id="menu" aria-label="Main"><a href="/#features">Features</a><a href="/#cost">Pricing</a><a href="/#install">Install</a><a href="/docs/">Docs</a><a href="/#faq">Questions</a><a class="gh" href="https://github.com/ownsend-dev/ownsend"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a></nav>
+  </div>
+</header>
+<!-- /site-chrome:header -->
+<div class="wrap">
+<main id="main" class="ref article">
+  <section class="hero">
+    <p class="eyebrow">Comparison · December 2026</p>
+    <h1>Ownsend vs Flowmails</h1>
+    <p class="lead">Two products on Cloudflare's Email Service with opposite answers to one question: whose account holds your mail.</p>
+  </section>
+
+  <section>
+    <h2>The short version</h2>
+    <p>Both products put a usable layer on top of Cloudflare's Email Service, and both say "on Cloudflare". They differ on where things run. Flowmails is a hosted service: your mailboxes, the worker that handles them and the database live in Flowmails' account, and a paid plan unlocks domains, keys and retention. Ownsend is a Worker you deploy on your own Cloudflare account: the database, the stored mail and the keys stay there, and there is no plan to buy.</p>
+    <p>Pick Flowmails if you want mailboxes for AI agents with spam filtering, a hosted MCP server and a CLI, and you are fine with the mail living on their side. Pick Ownsend if you want transactional email for your apps on your own account, a Resend-shaped API, and the source in front of you.</p>
+  </section>
+
+  <section>
+    <h2>Side by side</h2>
+    <div class="wrapper"><table>
+      <thead><tr><th></th><th>Flowmails</th><th>Ownsend</th></tr></thead>
+      <tbody>
+        <tr><td>What it is</td><td>Hosted email infrastructure for AI agents and applications</td><td>Open-source Worker you deploy on your Cloudflare account</td></tr>
+        <tr><td>Where your mail lives</td><td>Flowmails' account. Their docs: "the mailbox, the worker and the database are ours". Inbound MX is <code>mx.flowmails.net</code></td><td>Your account: D1 for the log, R2 for stored messages, your zone's MX</td></tr>
+        <tr><td>Source</td><td>No repository or licence published on the site as of December 2026</td><td>MIT, <a href="https://github.com/ownsend-dev/ownsend">on GitHub</a></td></tr>
+        <tr><td>Price</td><td>Base $0 with a badge, Pro $9.9 a month, Enterprise $39.9 a month; sending through your own provider billed by that provider</td><td>$0. You pay Cloudflare only</td></tr>
+        <tr><td>Outbound channel</td><td>Flowmails' own, or your Cloudflare Email Sending, Resend, Brevo or SMTP2GO; for Cloudflare they deploy a sender worker into your account</td><td>Cloudflare Email Sending on your account, nothing else</td></tr>
+        <tr><td>API</td><td>Own REST API with idempotency keys and an OpenAPI spec; TypeScript SDK; CLI; hosted MCP server</td><td>Resend-compatible <code>POST /api/emails</code>; SDKs for TypeScript, Go and Python, and Resend's own SDKs work; two <a href="/docs/mcp/">MCP servers</a> on your install</td></tr>
+        <tr><td>Inbound</td><td>Direct MX, Rspamd spam filtering, prompt-injection scanner, optional AI classification, parse to JSON on Pro</td><td>Rules per domain: forward, store, or webhook with the parsed message and attachment links; no spam filtering beyond Cloudflare's</td></tr>
+        <tr><td>Send log</td><td>Append-only event log read with a cursor; retention 3 months to 3 years by plan</td><td>Every recipient's state with Cloudflare's delivery events; retention you set</td></tr>
+        <tr><td>Suppressions</td><td>Hard-bounced recipients kept out of the next send</td><td>Cloudflare's account list synced both ways, hard bounces and complaints</td></tr>
+        <tr><td>Webhooks</td><td>HMAC-SHA256 signed, nine to eleven event types, bounded retries</td><td>HMAC-signed, retried for 24 hours, replay from the dashboard</td></tr>
+        <tr><td>Tenancy</td><td>Teams, seats, SSO and SLA on Enterprise</td><td>Single owner, signing in with a passkey, Cloudflare Access, or both</td></tr>
+        <tr><td>Install</td><td>Sign up</td><td>An installer: sign in with Cloudflare and it creates everything on your account; or Cloudflare's deploy button</td></tr>
+      </tbody>
+    </table></div>
+    <p>Flowmails facts come from flowmails.net (home, pricing, docs and features pages) read in December 2026; they can change, and we may have missed answers that were folded away on the page. Tell us on <a href="https://github.com/ownsend-dev/ownsend/issues">GitHub</a> if a line is wrong.</p>
+  </section>
+
+  <section>
+    <h2>The one question to answer</h2>
+    <p>Does the mail have to stay on an account you own? If a customer contract, a privacy policy or your own taste says yes, the hosted model is out and Ownsend, or another self-hosted tool, is the comparison to make. If no, Flowmails' agent-facing features are real and worth the plan price for that use. Ownsend's answer to the agent use case is <a href="/docs/mcp/">two MCP servers</a> that run on your install: one for an app's agent with the app's key, one for the owner's.</p>
+  </section>
+
+  <section>
+    <h2>Other comparisons</h2>
+    <p>Ownsend next to <a href="/vs/resend/">Resend</a>, <a href="/vs/usesend/">useSend</a>, <a href="/vs/emailflare/">EmailFlare</a>, <a href="/vs/cfmail/">cfmail</a>. <a href="/vs/">All comparisons</a>.</p>
+    <p class="meta">Ownsend is an independent open-source project, not affiliated with, endorsed by or sponsored by Flowmails. The name Flowmails belongs to its owner and is used here only to describe and compare the two products.</p>
+  </section>
+
+  <section class="cta-end">
+    <h2>Try Ownsend on your account</h2>
+    <p class="sub">Sign in with Cloudflare and the installer creates the Worker, database, storage, queues and Ownsend's own API token on your account. About five minutes, nothing to run.</p>
+    <div class="cta"><a class="btn btn-primary" href="https://install.ownsend.dev/install/login">Install with Cloudflare</a><a class="btn" href="/#install">What happens next</a></div>
+  </section>
+</main>
+</div>
+<!-- site-chrome:footer -->
+<footer class="site">
+  <div class="wrap">
+    <span>Ownsend is open source · <a href="https://github.com/ownsend-dev/ownsend">source</a> · <a href="https://amenophis.dev">amenophis.dev</a></span>
+    <nav aria-label="Footer"><a href="/changelog/">Changelog</a><a href="/docs/">Docs</a><a href="/docs/api/">API reference</a><a href="/guides/send-email-from-cloudflare-workers/">Guides</a><a href="/vs/resend/">vs Resend</a><a href="/vs/">All comparisons</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></nav>
+  </div>
+</footer>
+<!-- /site-chrome:footer -->
+<!-- Cloudflare Web Analytics --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "4a441451ade6453483b8a2b899be379a"}'></script>
+</body>
+</html>

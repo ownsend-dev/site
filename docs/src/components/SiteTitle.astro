@@ -1,0 +1,15 @@
+---
+// Starlight's title with the Ownsend release these pages describe: OWNSEND_VERSION from the site's build, else
+// the committed public/version.json.
+import Default from "@astrojs/starlight/components/SiteTitle.astro";
+import { readFileSync } from "node:fs";
+
+let version = process.env.OWNSEND_VERSION ?? "";
+if (!version) {
+  try { version = JSON.parse(readFileSync(new URL("../../../public/version.json", import.meta.url), "utf8")).version ?? ""; } catch {}
+}
+---
+<div class="os-title">
+  <Default {...Astro.props} />
+  {version && <span class="os-version" title="The Ownsend release these pages describe">v{version}</span>}
+</div>

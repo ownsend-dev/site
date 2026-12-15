@@ -1,0 +1,110 @@
+---
+title: App server
+description: "The MCP server an app's agent uses with the app key: send, read and reschedule emails, read inbound mail."
+sidebar:
+  order: 1
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+
+The [API](/docs/api/) as tools for an app's agent: one endpoint, `POST /mcp`, with the app key in `Authorization: Bearer` exactly as for `/api`. The key scopes everything: an app sees its own emails and the inbound messages routed to it, nothing else. Transport and error shapes are on the [overview](/docs/mcp/).
+
+## Connect a client
+
+`ownsend.example.com` stands in for your Ownsend's host. Keep the app key out of files you commit: the examples read it from the `OWNSEND_API_KEY` environment variable where the client allows it.
+
+<Tabs syncKey="agent">
+  <TabItem label="Claude Code">
+
+```bash
+claude mcp add --transport http ownsend https://ownsend.example.com/mcp \
+  --header "Authorization: Bearer $OWNSEND_API_KEY"
+```
+
+  </TabItem>
+  <TabItem label="Codex">
+
+```toml title="~/.codex/config.toml"
+[mcp_servers.ownsend]
+url = "https://ownsend.example.com/mcp"
+bearer_token_env_var = "OWNSEND_API_KEY"
+```
+
+  </TabItem>
+  <TabItem label="Gemini CLI">
+
+```bash
+gemini mcp add --transport http ownsend https://ownsend.example.com/mcp \
+  --header "Authorization: Bearer $OWNSEND_API_KEY"
+```
+
+Or in `~/.gemini/settings.json`:
+
+```json title="~/.gemini/settings.json"
+{
+  "mcpServers": {
+    "ownsend": {
+      "httpUrl": "https://ownsend.example.com/mcp",
+      "headers": { "Authorization": "Bearer os_live_…" }
+    }
+  }
+}
+```
+
+  </TabItem>
+  <TabItem label="Cursor">
+
+```json title=".cursor/mcp.json (project) or ~/.cursor/mcp.json"
+{
+  "mcpServers": {
+    "ownsend": {
+      "url": "https://ownsend.example.com/mcp",
+      "headers": { "Authorization": "Bearer ${env:OWNSEND_API_KEY}" }
+    }
+  }
+}
+```
+
+  </TabItem>
+  <TabItem label="VS Code">
+
+```json title=".mcp.json (workspace) or ~/.copilot/mcp-config.json"
+{
+  "mcpServers": {
+    "ownsend": {
+      "type": "http",
+      "url": "https://ownsend.example.com/mcp",
+      "headers": { "Authorization": "Bearer ${OWNSEND_API_KEY}" }
+    }
+  }
+}
+```
+
+  </TabItem>
+  <TabItem label="Any client">
+
+Streamable HTTP, stateless: `POST https://ownsend.example.com/mcp` with `Authorization: Bearer <app key>` on every request. No OAuth, no session.
+
+```bash
+curl https://ownsend.example.com/mcp \
+  -H "Authorization: Bearer $OWNSEND_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
+```
+
+  </TabItem>
+</Tabs>
+
+## Tools
+
+| Tool | Does | Arguments |
+|----|----|----|
+| `send_email` | Same contract as [POST /api/emails](/docs/api/send/); returns `{ id, message_id }`. | `to`; `from`, `subject`, `text`, `html` or `template`, `cc`, `bcc`, `reply_to`, `headers`, `tags`, `scheduled_at`, `idempotency_key` (printable ASCII, sent as the `Idempotency-Key` header; a replay carries `replayed: true`) |
+| `list_templates` | The published [templates](/docs/api/templates/) this app can send: id, alias, name, default subject and variables. | none |
+| `get_email` | Same as [GET /api/emails/\{id\}](/docs/api/get/). | `id` |
+| `reschedule_email` | Same as [PATCH /api/emails/\{id\}](/docs/api/schedule/). | `id`, `scheduled_at` |
+| `cancel_email` | Same as [POST /api/emails/\{id\}/cancel](/docs/api/schedule/). | `id` |
+| `list_emails` | This app's most recent emails, newest first: id, state, from, subject, recipient count, Message-ID, created_at. `has_more` and `next_before` page it. | `limit` (integer 1–50, default 20), `before` (the previous page's `next_before`, or an ISO time) |
+| `list_inbound` | Same as [GET /api/inbound](/docs/api/inbound/#inbound-list): newest first, or oldest first after a cursor to poll for new mail. | `limit` (1–100, default 20), `before` or `after` (a cursor) |
+| `get_inbound` | Same as [GET /api/inbound/\{id\}](/docs/api/inbound/#inbound-api), attachment links included. | `id` |

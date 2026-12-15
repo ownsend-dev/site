@@ -1,0 +1,111 @@
+---
+title: Schedule an email
+description: "Schedule a send with scheduled_at, then give it a new time or cancel it before it leaves."
+sidebar:
+  order: 6
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+import Sample from '../../../components/Sample.astro';
+
+Give [POST /api/emails](/docs/api/send/) (or an email in a batch) a `scheduled_at` and Ownsend sends it then instead of now. Until it leaves, it can be given a new time or canceled. Resend's SDKs call these `emails.send({ scheduledAt })`, `emails.update` and `emails.cancel`.
+
+<Tabs syncKey="lang">
+  <TabItem label="curl">
+
+```bash title="Request"
+curl https://ownsend.example.com/api/emails \
+  -H "Authorization: Bearer os_live_…" \
+  -H "Content-Type: application/json" \
+  -d '{ "from": "Shop <noreply@mail.example.com>", "to": "ann@example.org", "subject": "Your trial ends tomorrow", "text": "…", "scheduled_at": "tomorrow at 9am ET" }'
+```
+
+  </TabItem>
+  <TabItem label="TypeScript">
+
+<Sample lang="ts" name="schedule" />
+
+  </TabItem>
+  <TabItem label="Go">
+
+<Sample lang="go" name="schedule" />
+
+  </TabItem>
+  <TabItem label="Python">
+
+<Sample lang="py" name="schedule" />
+
+  </TabItem>
+</Tabs>
+
+```json title="Response"
+{ "id": "em_01M9…" }
+```
+
+- **Times.** ISO 8601 (`2026-08-05T11:52:01Z`, `2026-08-05T13:52+02:00`), or words: `in 10 min`, `in 1 hour 30 minutes`, `tomorrow at 9am`, `today at 17:30`, `Friday at 3pm ET`, `next monday 08:00 Europe/Paris`, `now`. A time without a zone is UTC. Zones: `UTC`, an offset, an IANA name, or `ET`, `CT`, `MT`, `PT`, `CET`, `BST` (daylight time follows the date). At most 30 days ahead; a time more than a minute past is refused. What Ownsend cannot read is `422 validation_error`, never guessed.
+- **When it is checked and charged.** The email is checked, charged to the app's daily budget and written to the Log when you send the request, so an app over its budget hears so at once. When it is due, Ownsend checks again that sending is on, the app is active, the domain is still granted and verified, the key that created it has not been revoked, and every recipient is within the app's [allowed recipients](/docs/run/apps/#allowed-recipients) as they are then; if not, the email fails and is refunded. Rotating a key does not stop the emails it scheduled.
+- **On time.** Ownsend's queue sends it within seconds of its time.
+- **While it waits.** [GET](/docs/api/get/) shows `last_event: "scheduled"` and `scheduled_at`. Its body waits in D1 and its attachments in R2 until it is sent or canceled, then they are deleted (the app's body retention applies after sending, as for any email).
+
+### Reschedule
+
+<Tabs syncKey="lang">
+  <TabItem label="curl">
+
+```bash
+curl -X PATCH https://ownsend.example.com/api/emails/em_01M9… \
+  -H "Authorization: Bearer os_live_…" -H "Content-Type: application/json" \
+  -d '{ "scheduled_at": "in 2 hours" }'
+```
+
+  </TabItem>
+  <TabItem label="TypeScript">
+
+<Sample lang="ts" name="reschedule" />
+
+  </TabItem>
+  <TabItem label="Go">
+
+<Sample lang="go" name="reschedule" />
+
+  </TabItem>
+  <TabItem label="Python">
+
+<Sample lang="py" name="reschedule" />
+
+  </TabItem>
+</Tabs>
+
+Answers `{ "object": "email", "id" }`. Only `scheduled_at` can change; `"now"` sends it at once.
+
+### Cancel
+
+<Tabs syncKey="lang">
+  <TabItem label="curl">
+
+```bash
+curl -X POST https://ownsend.example.com/api/emails/em_01M9…/cancel \
+  -H "Authorization: Bearer os_live_…"
+```
+
+  </TabItem>
+  <TabItem label="TypeScript">
+
+<Sample lang="ts" name="cancel" />
+
+  </TabItem>
+  <TabItem label="Go">
+
+<Sample lang="go" name="cancel" />
+
+  </TabItem>
+  <TabItem label="Python">
+
+<Sample lang="py" name="cancel" />
+
+  </TabItem>
+</Tabs>
+
+Answers `{ "object": "email", "id" }`; canceling again answers the same. Nothing is sent, the recipients are refunded to the budget, and [GET](/docs/api/get/) shows `last_event: "canceled"`. A canceled email cannot be rescheduled. The owner can also cancel from the email's page in the dashboard.
+
+Rescheduling or canceling an email that was not scheduled, was canceled, or has already left is `422 validation_error` saying which.

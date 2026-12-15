@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ownsend vs useSend: Cloudflare or Amazon SES, self-hosted</title>
+<meta name="description" content="useSend runs on Docker with Postgres, Redis and Amazon SES and also does marketing mail; Ownsend is one Cloudflare Worker for transactional mail.">
+<link rel="canonical" href="https://ownsend.dev/vs/usesend/">
+<meta name="theme-color" content="#f6f1e7">
+<meta property="og:site_name" content="Ownsend">
+<meta property="og:title" content="Ownsend vs useSend: Cloudflare or Amazon SES, self-hosted">
+<meta property="og:description" content="useSend runs on Docker with Postgres, Redis and Amazon SES and also does marketing mail; Ownsend is one Cloudflare Worker for transactional mail.">
+<meta property="og:url" content="https://ownsend.dev/vs/usesend/">
+<meta property="og:type" content="article">
+<meta property="og:image" content="https://ownsend.dev/og.png?v=4">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Ownsend vs useSend: Cloudflare or Amazon SES, self-hosted">
+<meta name="twitter:description" content="useSend runs on Docker with Postgres, Redis and Amazon SES and also does marketing mail; Ownsend is one Cloudflare Worker for transactional mail.">
+<meta name="twitter:image" content="https://ownsend.dev/og.png?v=4">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script>document.documentElement.className = "js";</script>
+<link rel="stylesheet" href="/chrome.css">
+<script src="/chrome.js" defer onerror="document.documentElement.className = 'no-js'"></script>
+<link rel="stylesheet" href="/site.css">
+<script src="/site.js" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ownsend", "item": "https://ownsend.dev/"}, {"@type": "ListItem", "position": 2, "name": "Comparisons", "item": "https://ownsend.dev/vs/"}, {"@type": "ListItem", "position": 3, "name": "Ownsend vs useSend", "item": "https://ownsend.dev/vs/usesend/"}]}</script>
+</head>
+<body>
+<!-- site-chrome:header -->
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="/"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="3" y="7" width="26" height="18" rx="3"/><path d="M4 9l12 9 12-9"/></svg>Ownsend</a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+    <nav class="menu" id="menu" aria-label="Main"><a href="/#features">Features</a><a href="/#cost">Pricing</a><a href="/#install">Install</a><a href="/docs/">Docs</a><a href="/#faq">Questions</a><a class="gh" href="https://github.com/ownsend-dev/ownsend"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a></nav>
+  </div>
+</header>
+<!-- /site-chrome:header -->
+<div class="wrap">
+<main id="main" class="ref article">
+  <section class="hero">
+    <p class="eyebrow">Comparison · December 2026</p>
+    <h1>Ownsend vs useSend</h1>
+    <p class="lead">Two open-source ways to stop paying an email provider per plan. One runs on servers and sends through Amazon SES; the other is a Worker that sends through Cloudflare.</p>
+  </section>
+
+  <section>
+    <h2>The short version</h2>
+    <p>useSend is the larger and older project: an open-source email platform that sends transactional and marketing mail through Amazon SES, with campaigns, contact books, an editor, open and click analytics and an SMTP relay. You self-host it with Docker, Postgres and Redis on your own AWS account, or pay useSend to run it.</p>
+    <p>Ownsend does one of those jobs. It sends and receives transactional mail through Cloudflare Email Service, as a single Worker on your Cloudflare account, with no server, database or queue to operate. It has no campaigns, contacts or tracking, because Cloudflare's service is for transactional mail only.</p>
+    <p>Pick useSend if you send newsletters or product updates, need open and click tracking, need SMTP, or work as a team with several logins. Pick Ownsend if your mail is transactional, your domains are on Cloudflare, you want inbound mail handled too, and you would rather install a Worker than run containers and an AWS account.</p>
+  </section>
+
+  <section>
+    <h2>Side by side</h2>
+    <div class="wrapper"><table>
+      <thead><tr><th></th><th>useSend</th><th>Ownsend</th></tr></thead>
+      <tbody>
+        <tr><td>What it is</td><td>Open-source email platform for transactional and marketing mail; in beta, by its README</td><td>Open-source Worker for transactional mail, sending and receiving</td></tr>
+        <tr><td>Who delivers the mail</td><td>Amazon SES, from your AWS account when self-hosted</td><td>Cloudflare Email Service, from your Cloudflare account</td></tr>
+        <tr><td>Licence</td><td>AGPL-3.0, <a href="https://github.com/usesend/usesend">on GitHub</a></td><td>MIT, <a href="https://github.com/ownsend-dev/ownsend">on GitHub</a></td></tr>
+        <tr><td>Hosted option</td><td>Yes: useSend Cloud</td><td>No. You install your own copy; nobody runs it for you</td></tr>
+        <tr><td>What you run</td><td>Docker containers, Postgres and Redis, plus AWS SES and SNS; optional S3-compatible storage and an SMTP proxy</td><td>Nothing. One Worker with D1, KV, R2 and queues, all on Cloudflare</td></tr>
+        <tr><td>Install</td><td>Create AWS credentials and a GitHub app for sign-in, fill in the environment file, start the containers, then ask AWS to take SES out of its sandbox</td><td>Sign in with Cloudflare; the installer creates everything. Sending to anyone needs the Workers Paid plan</td></tr>
+        <tr><td>Signing in</td><td>GitHub sign-in; teams with several members</td><td>One owner, with a passkey, Cloudflare Access, or both</td></tr>
+        <tr><td>Send API</td><td>Its own REST API: send, batch, schedule, cancel</td><td>Resend-compatible <code>POST /api/emails</code>: Resend's SDKs work with the base URL changed. Batch, schedule, cancel, idempotency keys</td></tr>
+        <tr><td>SDKs</td><td>TypeScript, Python, Go and PHP</td><td>TypeScript, Go and Python</td></tr>
+        <tr><td>SMTP</td><td>Yes, through its SMTP proxy</td><td>No</td></tr>
+        <tr><td>Marketing mail</td><td>Campaigns, contact books, a visual editor, double opt-in, unsubscribes</td><td>None</td></tr>
+        <tr><td>Open and click tracking</td><td>Yes</td><td>No, by design</td></tr>
+        <tr><td>Inbound mail</td><td>Not yet, by its README</td><td>Rules per domain: forward, hand to an app's webhook, store or drop</td></tr>
+        <tr><td>Suppressions</td><td>Its own list, filled from bounces and complaints</td><td>Cloudflare's account list, with bounces and complaints, shown and edited in the dashboard</td></tr>
+        <tr><td>Keys</td><td>API keys, which can be limited to a domain</td><td>One or more per app; each app limited to the domains you grant it, with a daily budget and a per-minute limit; sandbox keys</td></tr>
+        <tr><td>Webhooks</td><td>Thirteen email events plus contact and domain events, signed</td><td>Delivery events and inbound mail, one endpoint per app, HMAC-signed, retried over 24 hours, replay from the dashboard</td></tr>
+        <tr><td>Agents</td><td>None listed</td><td>Two <a href="/docs/mcp/">MCP servers</a>: one for an app's agent, one for the owner's</td></tr>
+      </tbody>
+    </table></div>
+    <p>useSend facts come from usesend.com, docs.usesend.com and the project's README, read in December 2026. They can change, and a feature we did not find may exist. Tell us on <a href="https://github.com/ownsend-dev/ownsend/issues">GitHub</a> if a line is wrong.</p>
+  </section>
+
+  <section>
+    <h2>What it costs</h2>
+    <div class="wrapper"><table>
+      <thead><tr><th>Monthly volume</th><th>useSend Cloud</th><th>useSend self-hosted</th><th>Ownsend on Cloudflare</th></tr></thead>
+      <tbody>
+        <tr><td>Up to 3,000</td><td>$10</td><td>About $0.30 to AWS, plus your server</td><td>$5 (Workers Paid)</td></tr>
+        <tr><td>20,000</td><td>$10</td><td>About $2, plus your server</td><td>$5 + $5.95 = $10.95</td></tr>
+        <tr><td>100,000</td><td>$10 + $30 = $40</td><td>About $10, plus your server</td><td>$5 + $33.95 = $38.95</td></tr>
+        <tr><td>500,000</td><td>$10 + $190 = $200</td><td>About $50, plus your server</td><td>$5 + $173.95 = $178.95</td></tr>
+      </tbody>
+    </table></div>
+    <p>Transactional mail only. useSend Cloud is $10 a month with 25,000 transactional emails included, then $0.40 per 1,000. Self-hosted, useSend puts Amazon SES at about $0.10 per 1,000 emails; the machine that runs the containers, Postgres and Redis is yours to price. Cloudflare's Workers Paid plan is $5 a month and includes 3,000 outbound messages, then $0.35 per 1,000; inbound is free. Per email, SES is the cheapest of the three, and the gap grows with volume. Prices as published in December 2026 (<a href="https://usesend.com">useSend</a>, <a href="https://developers.cloudflare.com/email-service/platform/pricing/">Cloudflare</a>); check the current pages.</p>
+  </section>
+
+  <section>
+    <h2>The one question to answer</h2>
+    <p>Is any of your mail sent to a list? Newsletters, product announcements and anything else people subscribe to need consent records, unsubscribe handling and a provider that allows them. useSend has all three; Ownsend has none and will not grow them. If every email you send answers something a person just did, the question becomes what you want to operate: containers and an AWS account, or a Worker.</p>
+  </section>
+
+  <section>
+    <h2>Other comparisons</h2>
+    <p>Ownsend next to <a href="/vs/resend/">Resend</a>, <a href="/vs/emailflare/">EmailFlare</a>, <a href="/vs/cfmail/">cfmail</a>, <a href="/vs/flowmails/">Flowmails</a>. <a href="/vs/">All comparisons</a>.</p>
+    <p class="meta">Ownsend is an independent open-source project, not affiliated with, endorsed by or sponsored by useSend. The name useSend belongs to its owner and is used here only to describe and compare the two products.</p>
+  </section>
+
+  <section class="cta-end">
+    <h2>Try Ownsend on your account</h2>
+    <p class="sub">Sign in with Cloudflare and the installer creates the Worker, database, storage, queues and Ownsend's own API token on your account. About five minutes, nothing to run.</p>
+    <div class="cta"><a class="btn btn-primary" href="https://install.ownsend.dev/install/login">Install with Cloudflare</a><a class="btn" href="/#install">What happens next</a></div>
+  </section>
+</main>
+</div>
+<!-- site-chrome:footer -->
+<footer class="site">
+  <div class="wrap">
+    <span>Ownsend is open source · <a href="https://github.com/ownsend-dev/ownsend">source</a> · <a href="https://amenophis.dev">amenophis.dev</a></span>
+    <nav aria-label="Footer"><a href="/changelog/">Changelog</a><a href="/docs/">Docs</a><a href="/docs/api/">API reference</a><a href="/guides/send-email-from-cloudflare-workers/">Guides</a><a href="/vs/resend/">vs Resend</a><a href="/vs/">All comparisons</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></nav>
+  </div>
+</footer>
+<!-- /site-chrome:footer -->
+<!-- Cloudflare Web Analytics --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "4a441451ade6453483b8a2b899be379a"}'></script>
+</body>
+</html>

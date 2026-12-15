@@ -1,0 +1,106 @@
+---
+title: Webhooks
+description: "The app's webhook: setup, the event envelope, event types, signature verification and retries."
+sidebar:
+  order: 8
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+import Sample from '../../../components/Sample.astro';
+
+One https URL per app, set in the dashboard. Ownsend posts a JSON event for every recipient state change and every inbound message routed to the app.
+
+### Setup
+
+Open the app in the dashboard and set its webhook URL. The URL must be https, a DNS name (no IP literal, no `localhost`, no reserved suffix), without credentials, and not Ownsend's own host. Saving the URL issues a signing secret, shown once, of the form `whsec_…`. Rotating the secret keeps the old one valid for 24 hours; during that window every delivery is signed with both. The dashboard lists deliveries with their attempts and lets you replay a delivered or dead one to the current URL.
+
+### Envelope
+
+```json title="Envelope"
+{
+  "type": "email.delivered",
+  "id": "evt_em_01M976F6YNPKKBE4TGS9VW0RTG_rc_01M976F6ZQ2X3B_delivered",
+  "created_at": "2026-12-06T10:21:09.108Z",
+  "api_version": "2026-12-01",
+  "data": { … }
+}
+```
+
+`id` is the event id: stable across retries and replays, so you can dedupe on it. Each request also carries `Ownsend-Event-Id` (the same value), `Ownsend-Delivery-Id` (unique per attempt series), `Ownsend-Signature`, `Content-Type: application/json` and `User-Agent: Ownsend/<version>`. Answer any 2xx within 10 seconds; anything else is a failure and is retried.
+
+### Event types
+
+Email events share one `data` shape: the message and the one recipient whose state changed.
+
+```json title="email.bounced"
+{
+  "type": "email.bounced",
+  "id": "evt_em_…_rc_…_bounced_hard",
+  "created_at": "2026-12-06T10:22:40.000Z",
+  "api_version": "2026-12-01",
+  "data": {
+    "email": { "id": "em_…", "message_id": "<…@mail.example.com>", "from": "Shop <noreply@mail.example.com>", "to": ["ann@example.org"], "subject": "Your receipt", "created_at": "2026-12-06T10:21:04.512Z" },
+    "recipient": { "address": "ann@example.org", "status": "bounced_hard", "terminal": true, "reason": "550 5.1.1 user unknown", "at": "2026-12-06T10:22:40.000Z" }
+  }
+}
+```
+
+| type | recipient.status | Meaning |
+|----|----|----|
+| `email.sent` | `sent` | Cloudflare queued the message for this recipient. |
+| `email.delivered` | `delivered` | The receiving server accepted it. Terminal. |
+| `email.delivery_delayed` | `deferred` | Temporary failure; Cloudflare keeps trying. |
+| `email.bounced` | `bounced_soft` or `bounced_hard` | Bounced. A hard bounce is terminal; Cloudflare adds the address to the account suppression list, which Ownsend mirrors. |
+| `email.complained` | `complained` | Spam complaint. Terminal; Cloudflare adds the address to the suppression list. |
+| `email.failed` | `failed` | Cloudflare refused the send. Terminal. |
+| `email.suppressed` | `suppressed` | Cloudflare's response marked the recipient suppressed. Terminal. |
+| `email.unknown` | `unknown` | No answer from Cloudflare; reconciliation will follow up with a later event. |
+| `inbound.received` |  | An inbound message matched a rule that sends mail to this app. See [Inbound](/docs/api/inbound/). |
+
+### Signature verification
+
+`Ownsend-Signature` is `t=<unix seconds>,v1=<hex>`, with a second `v1=` while a retired secret is still valid. Each `v1` is HMAC-SHA256 over `<t>.<raw body>` with one secret, hex encoded. Verify against the raw request body before parsing it, and accept the request if any `v1` matches.
+
+<Tabs syncKey="lang">
+  <TabItem label="Without an SDK">
+
+```js title="verify.js"
+import { createHmac, timingSafeEqual } from "node:crypto";
+
+export function verifyOwnsend(rawBody, signatureHeader, secret, toleranceSeconds = 300) {
+  const parts = Object.entries(
+    signatureHeader.split(",").map((p) => p.split("=")).reduce((acc, [k, v]) => {
+      (acc[k] ??= []).push(v); return acc;
+    }, {}),
+  );
+  const t = parts.find(([k]) => k === "t")?.[1]?.[0];
+  const sigs = parts.find(([k]) => k === "v1")?.[1] ?? [];
+  if (!t || Math.abs(Date.now() / 1000 - Number(t)) > toleranceSeconds) return false;
+  const expected = createHmac("sha256", secret).update(`${t}.${rawBody}`).digest("hex");
+  return sigs.some((s) => s.length === expected.length && timingSafeEqual(Buffer.from(s, "hex"), Buffer.from(expected, "hex")));
+}
+```
+
+  </TabItem>
+  <TabItem label="TypeScript">
+
+<Sample lang="ts" name="webhook-verify" />
+
+  </TabItem>
+  <TabItem label="Go">
+
+<Sample lang="go" name="webhook-verify" />
+
+  </TabItem>
+  <TabItem label="Python">
+
+<Sample lang="py" name="webhook-verify" />
+
+  </TabItem>
+</Tabs>
+
+The timestamp tolerance is your choice; Ownsend signs with the time of each delivery attempt, so retries carry a fresh `t`.
+
+### Retries
+
+A delivery that fails (non-2xx, timeout after 10 seconds, or network error) is retried after 1 minute, 5 minutes, 30 minutes, 2 hours, 6 hours and 12 hours, then marked dead; nothing is attempted past 24 hours after the event. Each retry is a new HTTP request with the same event id. While an app has failing deliveries its webhook state shows `failing` in the dashboard; it returns to `active` once deliveries succeed again. Dead deliveries can be replayed from the dashboard.

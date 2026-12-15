@@ -1,0 +1,10 @@
+---
+// One code sample from samples/ (scripts/samples.mjs): <Sample lang="ts" name="send" />. The code is the part of
+// samples/ts/send.ts between its docs:start and docs:end lines, which scripts/check-samples.mjs compiles before the build (mypy for the Python ones).
+import { Code } from "@astrojs/starlight/components";
+import { loadSample } from "../../scripts/samples.mjs";
+
+interface Props { lang: "ts" | "go" | "py"; name: string; title?: string }
+const { lang, name, title } = Astro.props;
+---
+<Code code={loadSample(lang, name)} lang={lang === "py" ? "python" : lang} title={title} />

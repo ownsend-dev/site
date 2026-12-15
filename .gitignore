@@ -1,0 +1,10 @@
+node_modules/
+.wrangler/
+.DS_Store
+__pycache__/
+
+# Written by the build (npm run build): the docs, their Markdown for agents, and the sitemap
+public/docs/
+public/llms.txt
+public/llms-full.txt
+public/sitemap.xml

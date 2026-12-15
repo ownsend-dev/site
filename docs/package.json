@@ -1,0 +1,26 @@
+{
+  "name": "ownsend-docs",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "favicon": "node -e \"require('fs').mkdirSync('public',{recursive:true});require('fs').copyFileSync('../public/favicon.svg','public/favicon.svg')\"",
+    "sync": "node scripts/sync-sdk-docs.mjs",
+    "dev": "npm run favicon && node scripts/sync-sdk-docs.mjs && astro dev",
+    "build": "npm run favicon && node scripts/sync-sdk-docs.mjs && node scripts/check-samples.mjs && astro build && node scripts/llms.mjs",
+    "preview": "astro preview",
+    "check:samples": "node scripts/check-samples.mjs"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "3.7.8",
+    "@astrojs/starlight": "^0.43.3",
+    "astro": "^7.5.1"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "ownsend": "0.2.0",
+    "typescript": "7.0.2"
+  }
+}

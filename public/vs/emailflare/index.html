@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ownsend vs EmailFlare: an email API, or API plus team inbox</title>
+<meta name="description" content="EmailFlare is a send API and shared team inbox in one Cloudflare Worker; Ownsend is a transactional email API with a key per app. Licences, features.">
+<link rel="canonical" href="https://ownsend.dev/vs/emailflare/">
+<meta name="theme-color" content="#f6f1e7">
+<meta property="og:site_name" content="Ownsend">
+<meta property="og:title" content="Ownsend vs EmailFlare: an email API, or API plus team inbox">
+<meta property="og:description" content="EmailFlare is a send API and shared team inbox in one Cloudflare Worker; Ownsend is a transactional email API with a key per app. Licences, features.">
+<meta property="og:url" content="https://ownsend.dev/vs/emailflare/">
+<meta property="og:type" content="article">
+<meta property="og:image" content="https://ownsend.dev/og.png?v=4">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Ownsend vs EmailFlare: an email API, or API plus team inbox">
+<meta name="twitter:description" content="EmailFlare is a send API and shared team inbox in one Cloudflare Worker; Ownsend is a transactional email API with a key per app. Licences, features.">
+<meta name="twitter:image" content="https://ownsend.dev/og.png?v=4">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script>document.documentElement.className = "js";</script>
+<link rel="stylesheet" href="/chrome.css">
+<script src="/chrome.js" defer onerror="document.documentElement.className = 'no-js'"></script>
+<link rel="stylesheet" href="/site.css">
+<script src="/site.js" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ownsend", "item": "https://ownsend.dev/"}, {"@type": "ListItem", "position": 2, "name": "Comparisons", "item": "https://ownsend.dev/vs/"}, {"@type": "ListItem", "position": 3, "name": "Ownsend vs EmailFlare", "item": "https://ownsend.dev/vs/emailflare/"}]}</script>
+</head>
+<body>
+<!-- site-chrome:header -->
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="/"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="3" y="7" width="26" height="18" rx="3"/><path d="M4 9l12 9 12-9"/></svg>Ownsend</a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+    <nav class="menu" id="menu" aria-label="Main"><a href="/#features">Features</a><a href="/#cost">Pricing</a><a href="/#install">Install</a><a href="/docs/">Docs</a><a href="/#faq">Questions</a><a class="gh" href="https://github.com/ownsend-dev/ownsend"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a></nav>
+  </div>
+</header>
+<!-- /site-chrome:header -->
+<div class="wrap">
+<main id="main" class="ref article">
+  <section class="hero">
+    <p class="eyebrow">Comparison · December 2026</p>
+    <h1>Ownsend vs EmailFlare</h1>
+    <p class="lead">Both run as one Worker on your own Cloudflare account and send through Cloudflare Email Service. EmailFlare is also a shared inbox for a team; Ownsend stays an API for your apps.</p>
+  </section>
+
+  <section>
+    <h2>The short version</h2>
+    <p>EmailFlare and Ownsend agree on the important part: the Worker, the database and every message live on your Cloudflare account, and you pay Cloudflare only. Neither has a paid tier.</p>
+    <p>EmailFlare is the broader product. Next to its send API it has a shared team inbox with mailboxes, threads and replies, user roles with two-factor sign-in, fifty built-in layouts, open and click tracking, and multi-step sequences. Ownsend is narrower: transactional mail for your apps, through Resend's API shape, with a key, sender grants and a budget per app. It stores inbound mail and shows it, but nobody answers customers from it.</p>
+    <p>Pick EmailFlare if people on your team answer customers from <code>support@</code> and you want that in the same place as your app's mail. Pick Ownsend if apps are the only senders, you want to keep Resend's SDKs with only the base URL and the key changed, you want an MIT licence, or you would rather not run tracking and sequences on a service Cloudflare offers for transactional mail.</p>
+  </section>
+
+  <section>
+    <h2>Side by side</h2>
+    <div class="wrapper"><table>
+      <thead><tr><th></th><th>EmailFlare</th><th>Ownsend</th></tr></thead>
+      <tbody>
+        <tr><td>What it is</td><td>A send API and a shared team inbox in one Worker on your Cloudflare account</td><td>A transactional email API and dashboard in one Worker on your Cloudflare account</td></tr>
+        <tr><td>Licence</td><td>Source-available under the Elastic License 2.0: use, change and self-host it, but not offer it to others as a hosted service. Earlier releases were MIT. <a href="https://github.com/0xdps/emailflare">On GitHub</a></td><td>MIT, <a href="https://github.com/ownsend-dev/ownsend">on GitHub</a></td></tr>
+        <tr><td>Price</td><td>$0, sponsor-supported; you pay Cloudflare</td><td>$0; you pay Cloudflare</td></tr>
+        <tr><td>What it uses</td><td>A Worker, D1, R2, KV, a queue and a Durable Object</td><td>A Worker, D1, KV, R2 and two queues</td></tr>
+        <tr><td>Install</td><td>Deploy button, a setup page that creates the administrator, then three secrets to set by hand, a Cloudflare API token among them</td><td>An installer: sign in with Cloudflare and it creates the resources and Ownsend's API token; or the Deploy button</td></tr>
+        <tr><td>Users</td><td>A workspace with several users, roles for support, developers and testers, TOTP two-factor, an audit log</td><td>One owner, signing in with a passkey, Cloudflare Access, or both; an audit log</td></tr>
+        <tr><td>Send API</td><td>Its own <code>POST /v1/send</code>, with a template id and variables or raw HTML</td><td>Resend-compatible <code>POST /api/emails</code>: Resend's SDKs work with the base URL changed. Batch, scheduled sends, idempotency keys</td></tr>
+        <tr><td>Keys</td><td>Scoped to one domain or the whole workspace</td><td>One or more per app; each app limited to the domains you grant it, with a daily budget and a per-minute limit; sandbox keys</td></tr>
+        <tr><td>SDKs</td><td>None listed; curl, TypeScript and Python examples</td><td>TypeScript, Go and Python</td></tr>
+        <tr><td>Templates</td><td>Fifty built-in React Email layouts, or your own with variables and conditionals; a playground</td><td>Your own, written in the dashboard with a preview and versions; no built-in layouts</td></tr>
+        <tr><td>Reading and answering mail</td><td>Yes: mailboxes per address, threads, live updates, replies, canned replies</td><td>No threads and no replies. Inbound rules forward a message, hand it to an app's webhook, store it for you to read in the dashboard, or drop it</td></tr>
+        <tr><td>Suppressions</td><td>Hard bounces and complaints suppressed; unsubscribes per list; one-click unsubscribe headers</td><td>Cloudflare's account list, with bounces and complaints, shown and edited in the dashboard; no lists or unsubscribe handling</td></tr>
+        <tr><td>Open and click tracking</td><td>Yes: <code>email.opened</code> and <code>email.clicked</code> events</td><td>No, by design</td></tr>
+        <tr><td>Sequences and list mail</td><td>Sequences for scheduled, multi-step email; newsletter layouts</td><td>None. A single email can be <a href="/docs/api/schedule/">scheduled</a> up to 30 days ahead and canceled</td></tr>
+        <tr><td>Webhooks</td><td>Sent, failed, opened, clicked and bounced events, HMAC-signed</td><td>Delivery events and inbound mail, one endpoint per app, HMAC-signed, retried over 24 hours, replay from the dashboard</td></tr>
+        <tr><td>Agents</td><td>None listed</td><td>Two <a href="/docs/mcp/">MCP servers</a>: one for an app's agent, one for the owner's</td></tr>
+      </tbody>
+    </table></div>
+    <p>EmailFlare facts come from emailflare.dev and its repository (README, the deployment guide and the recipes page) read in December 2026, at release 1.11.0. They can change, and a feature we did not find may exist. Tell us on <a href="https://github.com/ownsend-dev/ownsend/issues">GitHub</a> if a line is wrong.</p>
+  </section>
+
+  <section>
+    <h2>Two things to weigh</h2>
+    <p><strong>The licence.</strong> Both let you run the software for your own business at no charge. The Elastic License does not let you offer EmailFlare to others as a hosted or managed service; MIT has no such limit. If you install email for clients on their own accounts, read which case you are in.</p>
+    <p><strong>What Cloudflare's service is for.</strong> Cloudflare's FAQ answers "Can I use Email Service for marketing emails?" with <a href="https://developers.cloudflare.com/email-service/reference/faq/">"No. Email Service supports transactional email only."</a> Ownsend stops at that line on purpose: no lists, no tracking, no sequences. EmailFlare offers sequences, tracking and newsletter layouts; whether a given use fits Cloudflare's terms is yours to check.</p>
+  </section>
+
+  <section>
+    <h2>Other comparisons</h2>
+    <p>Ownsend next to <a href="/vs/resend/">Resend</a>, <a href="/vs/usesend/">useSend</a>, <a href="/vs/cfmail/">cfmail</a>, <a href="/vs/flowmails/">Flowmails</a>. <a href="/vs/">All comparisons</a>.</p>
+    <p class="meta">Ownsend is an independent open-source project, not affiliated with, endorsed by or sponsored by EmailFlare. The name EmailFlare belongs to its owner and is used here only to describe and compare the two products.</p>
+  </section>
+
+  <section class="cta-end">
+    <h2>Try Ownsend on your account</h2>
+    <p class="sub">Sign in with Cloudflare and the installer creates the Worker, database, storage, queues and Ownsend's own API token on your account. About five minutes, nothing to run.</p>
+    <div class="cta"><a class="btn btn-primary" href="https://install.ownsend.dev/install/login">Install with Cloudflare</a><a class="btn" href="/#install">What happens next</a></div>
+  </section>
+</main>
+</div>
+<!-- site-chrome:footer -->
+<footer class="site">
+  <div class="wrap">
+    <span>Ownsend is open source · <a href="https://github.com/ownsend-dev/ownsend">source</a> · <a href="https://amenophis.dev">amenophis.dev</a></span>
+    <nav aria-label="Footer"><a href="/changelog/">Changelog</a><a href="/docs/">Docs</a><a href="/docs/api/">API reference</a><a href="/guides/send-email-from-cloudflare-workers/">Guides</a><a href="/vs/resend/">vs Resend</a><a href="/vs/">All comparisons</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></nav>
+  </div>
+</footer>
+<!-- /site-chrome:footer -->
+<!-- Cloudflare Web Analytics --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "4a441451ade6453483b8a2b899be379a"}'></script>
+</body>
+</html>

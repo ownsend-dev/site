@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ownsend: self-hosted transactional email on Cloudflare</title>
+<meta name="description" content="Open-source transactional email on your own Cloudflare account: a Resend-compatible API, a key per app, a send log, inbound rules and suppressions.">
+<link rel="canonical" href="https://ownsend.dev/">
+<meta name="theme-color" content="#f6f1e7">
+<meta property="og:site_name" content="Ownsend">
+<meta property="og:title" content="Ownsend: self-hosted transactional email on Cloudflare">
+<meta property="og:description" content="One Worker on your own Cloudflare account: an API key per app, a send endpoint, a log of every message, inbound rules and suppressions. Open source.">
+<meta property="og:url" content="https://ownsend.dev/">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://ownsend.dev/og.png?v=4">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Ownsend: self-hosted transactional email on Cloudflare Email Service">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Ownsend: self-hosted transactional email on Cloudflare">
+<meta name="twitter:description" content="One Worker on your own Cloudflare account: an API key per app, a send endpoint, a log of every message, inbound rules and suppressions. Open source.">
+<meta name="twitter:image" content="https://ownsend.dev/og.png?v=4">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script>document.documentElement.className = "js";</script>
+<link rel="stylesheet" href="/chrome.css">
+<script src="/chrome.js" defer onerror="document.documentElement.className = 'no-js'"></script>
+<link rel="stylesheet" href="/landing.css">
+<script src="/landing.js" defer onerror="document.documentElement.className = 'no-js'"></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Ownsend", "applicationCategory": "DeveloperApplication", "operatingSystem": "Cloudflare Workers", "description": "Self-hosted transactional email on Cloudflare Email Service: one Worker on your own account with an API key per app, a send endpoint, a log of every message, inbound routing rules and a suppression list.", "url": "https://ownsend.dev/", "image": "https://ownsend.dev/og.png?v=4", "codeRepository": "https://github.com/ownsend-dev/ownsend", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD", "description": "Free and open source; Cloudflare bills the Workers Paid plan and Email Sending usage."}, "author": {"@type": "Person", "name": "Amen Amouzou", "url": "https://amenophis.dev"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is Ownsend an email provider or a mail server?", "acceptedAnswer": {"@type": "Answer", "text": "Neither. Ownsend is the dashboard and API you install on your Cloudflare account. Cloudflare's Email Sending delivers the mail and Email Routing receives it; Ownsend gives your apps their keys and a send endpoint, and gives you the log, the rules and the suppression list. There is no mail server to run, and no SMTP: apps send over HTTPS."}}, {"@type": "Question", "name": "What does it cost?", "acceptedAnswer": {"@type": "Answer", "text": "Ownsend is free and open source; Cloudflare bills the mail. Sending to real recipients needs the Workers Paid plan, $5 a month for the account, which includes 3,000 outbound emails a month; after those it is $0.35 per 1,000. Hard bounces count, and sends Ownsend refuses, suppressed addresses included, never reach Cloudflare. Inbound mail through Email Routing is free. On the Workers Free plan, Email Sending reaches only addresses verified on the account: enough to try Ownsend. These are Cloudflare's figures in December 2026; its pricing page has the current ones, and Ownsend's Overview shows the recipients it charged over 24 hours and 30 days."}}, {"@type": "Question", "name": "Is my mail going through someone else's server?", "acceptedAnswer": {"@type": "Answer", "text": "Not through anyone's but Cloudflare's. The Worker runs on your account, sends through your account's Email Sending, receives through your zone's Email Routing, and keeps its data in your D1, KV and R2. There is no central Ownsend service. Delivery itself is Cloudflare's: the mail leaves from Cloudflare's sending infrastructure, signed for your domain. Cloudflare Email Service does not offer dedicated IP addresses."}}, {"@type": "Question", "name": "What does Ownsend need from me?", "acceptedAnswer": {"@type": "Answer", "text": "A Cloudflare account with R2 enabled (free within the allowance) and a zone for your sending domain. The installer creates everything else on your account, Ownsend's own API token included, and you sign in to your Ownsend with a passkey. Cloudflare Access can be layered on top later if you want single sign-on."}}, {"@type": "Question", "name": "Can I use it from several apps and languages?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Each app has its own key, the domains it may send from, and a daily budget. Anything that can make an HTTPS request can send. There are SDKs for TypeScript, Go and Python, and Resend's own SDKs work for the operations Ownsend supports, with the base URL and the key changed."}}, {"@type": "Question", "name": "Does it replace a newsletter or marketing tool?", "acceptedAnswer": {"@type": "Answer", "text": "No. Ownsend is for transactional email: receipts, password resets, notifications and the other messages your application sends. It has no contact lists, campaigns or broadcasts."}}, {"@type": "Question", "name": "Will it tell me when something goes wrong?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Ownsend alerts the owner by email, and by a signed webhook if you set one, when something needs attention: an app's or a domain's bounce rate or complaint rate passing its threshold, for example. An alert resolves on its own when the problem is gone. The alerts page lists every kind."}}, {"@type": "Question", "name": "Can I run two Ownsends on one account?", "acceptedAnswer": {"@type": "Answer", "text": "No: one Ownsend per Cloudflare account. Ownsend manages things that belong to the account rather than to the Worker (the suppression list, Email Routing rules, DNS records and its API token), so two installs would fight over them. For a staging instance, use a second Cloudflare account; Ownsend runs on the Free plan."}}, {"@type": "Question", "name": "How do updates work?", "acceptedAnswer": {"@type": "Answer", "text": "Open the installer again and sign in: it recognises the Ownsend it made and offers Update now, which uploads the new release and applies its migrations. When a release is out, the dashboard's Update Ownsend button takes you there. Data, passkeys and secrets are kept. A deploy-button copy updates when you pull the new tag into your repository; a clone, with npm run deploy. Releases are listed on the changelog."}}, {"@type": "Question", "name": "How do I uninstall it?", "acceptedAnswer": {"@type": "Answer", "text": "Remove your domains in Ownsend first: each removal deletes only what Ownsend created and shows you the list before you confirm. Then sign in on the uninstall page. It finds your Ownsend however it was installed, shows what it will delete, and removes the Worker, database, storage, queues and Access application. Settings › System links to it."}}]}</script>
+</head>
+<body>
+<!-- site-chrome:header -->
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="/"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="3" y="7" width="26" height="18" rx="3"/><path d="M4 9l12 9 12-9"/></svg>Ownsend</a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+    <nav class="menu" id="menu" aria-label="Main"><a href="/#features">Features</a><a href="/#cost">Pricing</a><a href="/#install">Install</a><a href="/docs/">Docs</a><a href="/#faq">Questions</a><a class="gh" href="https://github.com/ownsend-dev/ownsend"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a></nav>
+  </div>
+</header>
+<!-- /site-chrome:header -->
+
+<main id="main">
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <p class="kicker">Open source · runs on your Cloudflare account</p>
+      <h1>Your apps' email. <em>Your Cloudflare account.</em></h1>
+      <p class="lead">Ownsend is transactional email you install on your own Cloudflare account. Send from every app with its own API key, receive replies, and follow each message to delivery in one dashboard. No servers to maintain.</p>
+      <div class="cta">
+        <a class="btn btn-primary" href="https://install.ownsend.dev/install/login">Install with Cloudflare <span class="arr" aria-hidden="true">→</span></a>
+        <a class="btn btn-ghost" href="#dashboard">Explore the dashboard</a>
+      </div>
+      <p class="fine">Free and open source. Cloudflare bills the mail: <a href="#cost">what it costs</a>. Needs a domain on Cloudflare.</p>
+    </div>
+    <figure class="envelope" aria-label="Example: a receipt sent through Ownsend, and what the log recorded">
+      <div class="stamp" aria-hidden="true"><div><b>CF</b>EMAIL<br>SERVICE</div></div>
+      <div class="postmark" aria-hidden="true">OWNSEND<br>08 DEC<br>14:02</div>
+      <div class="addr from">From <strong>Shop</strong><br>&lt;noreply@mail.example.com&gt;</div>
+      <div class="addr">To <strong>ann@example.org</strong></div>
+      <div class="addr">Re <strong>Your receipt for order 4821</strong></div>
+      <ol class="route">
+        <li class="hop"><span class="dot" aria-hidden="true"></span><span>Accepted · app <b>shop</b></span><time>14:02:11</time></li>
+        <li class="hop"><span class="dot" aria-hidden="true"></span><span>Handed to Cloudflare</span><time>14:02:11</time></li>
+        <li class="hop"><span class="dot" aria-hidden="true"></span><span>Delivered</span><time>14:02:13</time></li>
+        <li class="hop"><span class="dot" aria-hidden="true"></span><span>Webhook <b>email.delivered</b> · 200</span><time>14:02:13</time></li>
+      </ol>
+      <button class="replay" type="button"><i aria-hidden="true">↻</i> send another</button>
+    </figure>
+  </div>
+</section>
+
+<section class="block shot" id="dashboard">
+  <div class="wrap">
+    <p class="eyebrow">The dashboard</p>
+    <h2>Every message, and what happened to it.</h2>
+    <p class="sub">The Log lists what your apps sent and what arrived on your domains, each with its state: sent, delivered, deferred, bounced, scheduled, forwarded. Open a row for the recipients, the receiving server's answer and, while it is kept, the body.</p>
+    <div class="shots">
+      <p class="hint"><span class="mark" aria-hidden="true"></span>Click a marked spot to move through the dashboard, the way its own links take you.</p>
+      <div class="tabs" role="tablist" aria-label="Screens of the dashboard">
+        <button type="button" role="tab" id="tab-shot-log" aria-selected="true" aria-controls="shot-log">Track delivery</button>
+        <button type="button" role="tab" id="tab-shot-message" aria-selected="false" aria-controls="shot-message" tabindex="-1">Inspect a message</button>
+        <button type="button" role="tab" id="tab-shot-app" aria-selected="false" aria-controls="shot-app" tabindex="-1">Manage an app</button>
+        <button type="button" role="tab" id="tab-shot-overview" aria-selected="false" aria-controls="shot-overview" tabindex="-1">Watch the account</button>
+      </div>
+      <div class="shot-panel shown" role="tabpanel" tabindex="0" id="shot-log" aria-labelledby="tab-shot-log">
+        <figure class="screen">
+          <div class="stage">
+          <a class="zoom" href="/dashboard-log.webp" title="Open at full size">
+          <picture>
+            <source media="(max-width: 700px)" srcset="/dashboard-log-narrow.webp" width="928" height="1068">
+            <img src="/dashboard-log.webp" width="2880" height="1600" loading="lazy" decoding="async" alt="The Log in the Ownsend dashboard: one row per message with its time, app, recipient, sender, subject and state, such as Sent, Delivered, Deferred, Scheduled or Forwarded.">
+          </picture>
+          </a>
+          <button type="button" class="spot side in" data-go="shot-overview" style="--y:7.5%"><span>Overview: the account at a glance</span></button>
+          <button type="button" class="spot side in" data-go="shot-app" style="--y:15.9%"><span>Apps: open the shop</span></button>
+          <!-- The row of the message shown next: scripts/demo-shots.sh says which row it is. -->
+          <button type="button" class="spot row in" data-go="shot-message" style="--row:11"><span>Open this message</span></button>
+          </div>
+          <figcaption>The Log, with demo data: a day of three apps' mail, and a message that came in.</figcaption>
+        </figure>
+      </div>
+      <div class="shot-panel" role="tabpanel" tabindex="0" id="shot-message" aria-labelledby="tab-shot-message">
+        <figure class="screen">
+          <div class="stage">
+          <a class="zoom" href="/dashboard-message.webp" title="Open at full size">
+          <picture>
+            <source media="(max-width: 700px)" srcset="/dashboard-message-narrow.webp" width="940" height="530">
+            <img src="/dashboard-message.webp" width="2880" height="1600" loading="lazy" decoding="async" alt="A message's page in the Ownsend dashboard: its subject and Delivered state, the recipient with the receiving server's answer, 250 2.0.0 OK, the message's details and its HTML body.">
+          </picture>
+          </a>
+          <button type="button" class="spot tl" data-go="shot-log" style="--x:17.3%;--y:1.2%;--w:2.5%;--h:3.6%"><span>Back to the Log</span></button>
+          <button type="button" class="spot under" data-go="shot-app" style="--x:25.8%;--y:12.3%;--w:2.8%;--h:3.3%"><span>The app that sent it</span></button>
+          </div>
+          <figcaption>One message: who it went to, what the receiving server answered, and the body while it is kept.</figcaption>
+        </figure>
+      </div>
+      <div class="shot-panel" role="tabpanel" tabindex="0" id="shot-app" aria-labelledby="tab-shot-app">
+        <figure class="screen">
+          <div class="stage">
+          <a class="zoom" href="/dashboard-app.webp" title="Open at full size">
+          <picture>
+            <source media="(max-width: 700px)" srcset="/dashboard-app-narrow.webp" width="904" height="712">
+            <img src="/dashboard-app.webp" width="2880" height="1600" loading="lazy" decoding="async" alt="An app's page in the Ownsend dashboard: today's count against its budget of 2,000 recipients, the domain it may send from, two active keys, its webhook and the inbound rule that hands it mail.">
+          </picture>
+          </a>
+          <button type="button" class="spot side in" data-go="shot-overview" style="--y:7.5%"><span>Overview: the account at a glance</span></button>
+          <button type="button" class="spot" data-go="shot-log" style="--x:17.8%;--y:54.3%;--w:11.4%;--h:3.9%"><span>This app's mail, in the Log</span></button>
+          </div>
+          <figcaption>One app: today's use of its budget, the domain it may send from, its keys and its webhook.</figcaption>
+        </figure>
+      </div>
+      <div class="shot-panel" role="tabpanel" tabindex="0" id="shot-overview" aria-labelledby="tab-shot-overview">
+        <figure class="screen">
+          <div class="stage">
+          <a class="zoom" href="/dashboard-overview.webp" title="Open at full size">
+          <picture>
+            <source media="(max-width: 700px)" srcset="/dashboard-overview-narrow.webp" width="1164" height="640">
+            <img src="/dashboard-overview.webp" width="2880" height="1600" loading="lazy" decoding="async" alt="The Overview in the Ownsend dashboard: attempts, deliveries, bounces, complaints and inbound mail over 24 hours and 30 days, the Cloudflare account with a Healthy sender, and nothing needing attention.">
+          </picture>
+          </a>
+          <button type="button" class="spot side in" data-go="shot-app" style="--y:15.9%"><span>Apps: open the shop</span></button>
+          <button type="button" class="spot" data-go="shot-log" style="--x:80.8%;--y:8.5%;--w:9%;--h:3.9%"><span>Open the Log</span></button>
+          </div>
+          <figcaption>The Overview: totals for 24 hours and 30 days, the Cloudflare account, and what needs attention.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="why">
+  <div class="wrap">
+    <p class="eyebrow">Why Ownsend</p>
+    <h2>Why put Ownsend between your apps and Cloudflare?</h2>
+    <p class="sub">Cloudflare's Email Sending and Email Routing move the mail. Ownsend is what you and your apps work with once more than one of them sends it.</p>
+    <ul class="benefits">
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/></svg><h3>Run every project's email from one place</h3><p>Each app sends with its own key, from the domains you grant it, under a daily budget. A leaked key or a loop stops at that one app: pause it or rotate its key, and the others keep sending.</p><a href="/docs/run/apps/">Apps, keys and budgets →</a></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h13"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/></svg><h3>Find the message that never arrived</h3><p>Search the log by recipient. Each one shows its state, Cloudflare's delivery events and the receiving server's answer, and each webhook delivery is kept with what your app replied.</p><a href="/docs/api/webhooks/">Events and webhooks →</a></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h9l4-6h5M12 12l4 6h5"/></svg><h3>Hand incoming mail to your software</h3><p>Route what arrives at any address on your domain: forward it to a verified address, post it to an app's webhook with links to the attachments, or store it for the app to read over the API.</p><a href="/docs/api/inbound/">Receiving email →</a></li>
+    </ul>
+  </div>
+</section>
+
+<section class="block tint" id="api">
+  <div class="wrap split">
+    <div>
+      <p class="eyebrow">The API</p>
+      <h2>One request sends it. The log tells you what happened.</h2>
+      <p class="sub">Each app sends with its own key. The reply carries the message id; delivery, bounce and complaint events follow in the log and to your webhook.</p>
+      <p class="more"><a href="/docs/api/">Read the API reference →</a> Endpoints, fields, errors, webhook payloads and signature checks.</p>
+      <p class="more">Or send through an SDK: <a href="/docs/sdks/typescript/">TypeScript</a> (<code>npm install ownsend</code>), <a href="/docs/sdks/go/">Go</a> (<code>go get github.com/ownsend-dev/ownsend-go</code>) and <a href="/docs/sdks/python/">Python</a> (<code>pip install ownsend</code>).</p>
+      <p class="aside">Moving from Resend? Point its SDK at your Ownsend: sending, batches, scheduling, templates and reading an email work with the base URL and the key changed, and every release is <a href="https://github.com/ownsend-dev/ownsend/blob/main/test/cr48-resend-sdk.test.ts">tested against Resend's Node SDK</a>. Not carried over: Resend's webhook event names, <code>emails.list</code>, contacts and broadcasts. <a href="/docs/api/compat/">Compatibility →</a> <a href="/vs/resend/">Compare →</a></p>
+    </div>
+    <div class="panel">
+      <div class="bar">
+        <div class="tabs" role="tablist" aria-label="Example request">
+          <button type="button" role="tab" id="tab-fetch" aria-selected="true" aria-controls="ex-fetch">fetch</button>
+          <button type="button" role="tab" id="tab-curl" aria-selected="false" aria-controls="ex-curl" tabindex="-1">curl</button>
+          <button type="button" role="tab" id="tab-ts" aria-selected="false" aria-controls="ex-ts" tabindex="-1">TypeScript</button>
+          <button type="button" role="tab" id="tab-go" aria-selected="false" aria-controls="ex-go" tabindex="-1">Go</button>
+          <button type="button" role="tab" id="tab-py" aria-selected="false" aria-controls="ex-py" tabindex="-1">Python</button>
+        </div>
+        <button type="button" class="copy">Copy</button>
+      </div>
+      <div class="code shown" role="tabpanel" id="ex-fetch" aria-labelledby="tab-fetch">
+<pre tabindex="0"><span class="k">await</span> fetch(<span class="s">"https://ownsend.example.com/api/emails"</span>, {
+  method: <span class="s">"POST"</span>,
+  headers: { Authorization: <span class="s">`Bearer ${KEY}`</span> },
+  body: JSON.stringify({
+    from: <span class="s">"Shop &lt;noreply@mail.example.com&gt;"</span>,
+    to: <span class="s">"ann@example.org"</span>,
+    subject: <span class="s">"Your receipt"</span>,
+    text: <span class="s">"Thanks for your order."</span>,
+  }),
+});
+<span class="cursor" aria-hidden="true"></span><span class="c reply">// → { id: "em_01M976F6YNPKKBE4TGS9VW0RTG", … }</span></pre>
+      </div>
+      <div class="code" role="tabpanel" id="ex-curl" aria-labelledby="tab-curl">
+<pre tabindex="0">curl https://ownsend.example.com/api/emails \
+  -H <span class="s">"Authorization: Bearer $KEY"</span> \
+  -H <span class="s">"Content-Type: application/json"</span> \
+  -d <span class="s">'{"from": "Shop &lt;noreply@mail.example.com&gt;",
+       "to": "ann@example.org",
+       "subject": "Your receipt",
+       "text": "Thanks for your order."}'</span>
+<span class="cursor" aria-hidden="true"></span><span class="c reply"># → {"id":"em_01M976F6YNPKKBE4TGS9VW0RTG",…}</span></pre>
+      </div>
+      <div class="code" role="tabpanel" id="ex-ts" aria-labelledby="tab-ts">
+<pre tabindex="0"><span class="k">import</span> { Ownsend } <span class="k">from</span> <span class="s">"ownsend"</span>;
+
+<span class="k">const</span> ownsend = <span class="k">new</span> Ownsend(KEY, {
+  baseUrl: <span class="s">"https://ownsend.example.com"</span>,
+});
+<span class="k">const</span> { data, error } = <span class="k">await</span> ownsend.emails.send({
+  from: <span class="s">"Shop &lt;noreply@mail.example.com&gt;"</span>,
+  to: <span class="s">"ann@example.org"</span>,
+  subject: <span class="s">"Your receipt"</span>,
+  text: <span class="s">"Thanks for your order."</span>,
+});
+<span class="cursor" aria-hidden="true"></span><span class="c reply">// → data.id: "em_01M976F6YNPKKBE4TGS9VW0RTG"</span></pre>
+      </div>
+      <div class="code" role="tabpanel" id="ex-go" aria-labelledby="tab-go">
+<pre tabindex="0">client, err := ownsend.NewClient(
+	key, <span class="s">"https://ownsend.example.com"</span>)
+<span class="k">if</span> err != <span class="k">nil</span> {
+	log.Fatal(err)
+}
+res, err := client.Emails.Send(ctx, &amp;ownsend.SendEmailRequest{
+	From:    <span class="s">"Shop &lt;noreply@mail.example.com&gt;"</span>,
+	To:      []<span class="k">string</span>{<span class="s">"ann@example.org"</span>},
+	Subject: <span class="s">"Your receipt"</span>,
+	Text:    <span class="s">"Thanks for your order."</span>,
+}, <span class="k">nil</span>)
+<span class="cursor" aria-hidden="true"></span><span class="c reply">// → res.ID: "em_01M976F6YNPKKBE4TGS9VW0RTG"</span></pre>
+      </div>
+      <div class="code" role="tabpanel" id="ex-py" aria-labelledby="tab-py">
+<pre tabindex="0"><span class="k">from</span> ownsend <span class="k">import</span> Ownsend
+
+client = Ownsend(KEY, base_url=<span class="s">"https://ownsend.example.com"</span>)
+sent = client.emails.send({
+    <span class="s">"from"</span>: <span class="s">"Shop &lt;noreply@mail.example.com&gt;"</span>,
+    <span class="s">"to"</span>: <span class="s">"ann@example.org"</span>,
+    <span class="s">"subject"</span>: <span class="s">"Your receipt"</span>,
+    <span class="s">"text"</span>: <span class="s">"Thanks for your order."</span>,
+})
+<span class="cursor" aria-hidden="true"></span><span class="c reply"># → sent["id"]: "em_01M976F6YNPKKBE4TGS9VW0RTG"</span></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="features">
+  <div class="wrap">
+    <p class="eyebrow">What you get</p>
+    <h2>The parts of an email provider you actually use.</h2>
+    <ul class="rest">
+      <li><h3>Inbound rules</h3><p>Receive on <code>anything@mail.yourdomain</code>. Forward to a verified address, post to a webhook with attachment links, store, or drop.</p></li>
+      <li><h3>Suppressions</h3><p>Hard bounces and complaints land in the list on their own; sends to listed addresses are refused before they cost you reputation.</p></li>
+      <li><h3>Domains and DNS</h3><p>Add <code>mail.yourdomain</code>: Ownsend asks Cloudflare for the MX, SPF, DKIM and DMARC records, adds them to the zone and verifies.</p></li>
+      <li><h3>Webhooks</h3><p>Delivery events and inbound mail posted to your app, signed, retried, and replayable from the dashboard.</p></li>
+      <li><h3>Templates</h3><p>Write an email once in the dashboard, with a preview and versions, then send it with only the values that change.</p></li>
+      <li><h3>Scheduled and batch sends</h3><p>Give a send a <code>scheduled_at</code>, up to 30 days ahead, and move or cancel it until it leaves. Up to 100 emails in one batch request.</p></li>
+    </ul>
+    <ul class="extras">
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 9a2 2 0 002 3h10a2 2 0 002-3l-5-9V3M7.5 15h9"/></svg><div><h3>Sandbox keys for staging and CI</h3><p>A key that starts with <code>os_test_</code> is checked exactly like a live one and reaches the log and your webhook, but nothing is handed to Cloudflare: nobody receives anything, and the app's budget is untouched.</p><a href="/docs/api/sandbox/">Sandbox keys →</a></div></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="8" width="14" height="11" rx="2"/><path d="M12 8V4M9 13v1M15 13v1M2 13h3M19 13h3"/><circle cx="12" cy="3.4" r="0.6" fill="currentColor"/></svg><div><h3>Ask your assistant why an invoice bounced</h3><p>Ownsend is an MCP server as well. Your own assistant connects as the owner, read-only unless you allow more, and answers from the same log you would open. An app's agent sends and reads with that app's key, and reaches nothing else.</p><a href="/docs/mcp/">Agents and MCP →</a></div></li>
+    </ul>
+  </div>
+</section>
+
+<section class="block price" id="cost">
+  <div class="wrap">
+    <p class="eyebrow">What it costs</p>
+    <h2>Ownsend is free. Cloudflare bills the mail.</h2>
+    <div class="price-grid">
+      <div>
+        <div class="figs">
+          <div class="fig"><b>$0</b><span>Ownsend itself: MIT-licensed, no plan, no seats</span></div>
+          <div class="fig"><b>$5 <small>a month</small></b><span>Cloudflare's Workers Paid plan, with 3,000 outbound emails a month</span></div>
+          <div class="fig"><b>$0.35</b><span>per 1,000 emails after those. Receiving is free</span></div>
+        </div>
+        <p class="price-note">Ownsend is not always the cheaper one: under 3,000 emails a month Resend's free plan costs nothing, and at 100,000 its Pro plan is $35 against $38.95. To try Ownsend you pay nothing either: on Workers Free, Cloudflare delivers to the addresses you have verified on the account.</p>
+      </div>
+      <div class="calc">
+        <p class="calc-label">Work out a month</p>
+        <div class="calc-row"><label for="calc-volume">Emails sent a month</label><output id="calc-volume-out" for="calc-volume">20,000</output></div>
+        <input id="calc-volume" type="range" min="0" max="15" step="1" value="7" aria-valuetext="20,000 emails a month">
+        <div class="calc-scale" aria-hidden="true"><span>1,000</span><span>20,000</span><span>500,000</span></div>
+        <label class="calc-check"><input type="checkbox" id="calc-paid"> I already pay for Workers Paid</label>
+        <div class="calc-result" aria-live="polite">
+          <div><span id="calc-what">Cloudflare's bill for the month</span><small id="calc-parts">$5 plan + $5.95 for the 17,000 emails beyond the 3,000 included</small></div>
+          <output id="calc-total" for="calc-volume calc-paid">$10.95</output>
+        </div>
+      </div>
+    </div>
+    <div class="bill" tabindex="0" role="region" aria-label="Estimated monthly bill">
+      <table>
+        <caption>What a month costs, in US dollars</caption>
+        <thead><tr><th scope="col">Emails sent a month</th><th scope="col">Cloudflare, new to Workers Paid</th><th scope="col">Added, if you pay for Workers already</th><th scope="col">For comparison, Resend</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Up to 3,000</th><td>$5</td><td>$0</td><td>$0 <span>Free, 100 a day</span></td></tr>
+          <tr><th scope="row">20,000</th><td>$10.95</td><td>$5.95</td><td>$20 <span>Pro</span></td></tr>
+          <tr><th scope="row">100,000</th><td>$38.95</td><td>$33.95</td><td>$35 <span>Pro</span></td></tr>
+          <tr><th scope="row">500,000</th><td>$178.95</td><td>$173.95</td><td>$350 <span>Scale</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="price-small">The estimate is Workers Paid plus the emails beyond the 3,000 included. Hard bounces count; sends Ownsend refuses, suppressed addresses included, never reach Cloudflare. The Worker, its database, storage and queues stay inside Cloudflare's included usage at ordinary volumes. Your domain's registration is not counted. Prices as published in December 2026 by <a href="https://developers.cloudflare.com/email-service/platform/pricing/">Cloudflare</a> and <a href="https://resend.com/pricing">Resend</a>; check the current pages. <a href="/vs/resend/">The whole comparison →</a></p>
+  </div>
+</section>
+
+<section class="block" id="install">
+  <div class="wrap">
+    <p class="eyebrow">Install</p>
+    <h2>Three steps, about five minutes.</h2>
+    <p class="sub">That is the install. Your first real email follows once Cloudflare has verified your domain's DNS records, usually within a few minutes more.</p>
+    <ol class="steps">
+      <li class="step"><div class="num" aria-hidden="true">1</div><h3>Sign in with Cloudflare</h3><p>Approve once. On Cloudflare's screen, switch on Account API Tokens Write under Sensitive scopes; it starts off.</p></li>
+      <li class="step"><div class="num" aria-hidden="true">2</div><h3>Ownsend builds itself</h3><p>The installer creates the Worker, database, storage, queues and Ownsend's own API token on your account.</p></li>
+      <li class="step"><div class="num" aria-hidden="true">3</div><h3>Register a passkey</h3><p>Then the first-run page adds your sending domain, your first app and key, and a test send.</p></li>
+    </ol>
+    <div class="grant" id="permissions">
+      <h3>What you approve when you sign in</h3>
+      <dl>
+        <div><dt>What the installer may do</dt><dd>Create a Worker, a D1 database, a KV namespace, an R2 bucket and queues on the account you pick, and make one API token for Ownsend. Cloudflare lets a sign-in give a token only the permissions it holds itself, so the consent screen lists that token's permissions too: email, DNS, zone settings and analytics. Account API Tokens Write is the one Cloudflare leaves off until you switch it on.</dd></div>
+        <div><dt>How long it lasts</dt><dd>The sign-in stays sealed in a cookie in your browser for at most an hour, and is revoked at Cloudflare when the install ends or you sign out. The installer has no database: nothing about your account stays on ownsend.dev.</dd></div>
+        <div><dt>What your Ownsend keeps</dt><dd>That one token, listed among the account's API tokens and stored encrypted in your own KV. On that account it can edit Email Sending, Email Routing, DNS records, zone settings and queues, and read zones, D1 and analytics. It cannot deploy or delete a Worker, a database or a bucket.</dd></div>
+        <div><dt>How to take it back</dt><dd>Delete the token in Cloudflare and Ownsend can no longer touch the account's email or DNS. To remove everything, the <a href="https://install.ownsend.dev/uninstall/">uninstall page</a> asks for a new sign-in, shows what it will delete, then removes the Worker, database, storage, queues and the token.</dd></div>
+      </dl>
+      <p class="alts">Read first: <a href="/docs/run/self-hosting/">what runs on your account</a>, and <a href="https://github.com/ownsend-dev/ownsend">Ownsend's source</a>, which is what gets installed, and <a href="https://github.com/ownsend-dev/ownsend/tree/main/installer">the installer's source</a>, which is what you sign in to. Would rather not approve an installer? The <a href="https://deploy.workers.cloudflare.com/?url=https://github.com/ownsend-dev/ownsend">Deploy button</a> copies Ownsend into a GitHub or GitLab repository of yours, and <a href="https://github.com/ownsend-dev/ownsend#from-a-clone">the wrangler guide</a> installs it from a clone; either way you make Ownsend's token yourself, from a pre-filled form.</p>
+    </div>
+    <p class="alts"><strong>Before you start:</strong> a Cloudflare account with R2 enabled (free within the allowance; the installer checks it) and your sending domain's zone on Cloudflare. Sending to real recipients needs Workers Paid; on Workers Free, mail reaches only addresses verified on the account. One Ownsend per Cloudflare account; a custom domain such as <code>ownsend.yourdomain</code> can be added later.</p>
+    <div class="cta"><a class="btn btn-primary" href="https://install.ownsend.dev/install/login">Install with Cloudflare <span class="arr" aria-hidden="true">→</span></a></div>
+  </div>
+</section>
+
+<section class="block tint" id="faq">
+  <div class="wrap faq-grid">
+    <div>
+      <p class="eyebrow">Questions</p>
+      <h2>Before you install.</h2>
+      <p class="sub">More in the <a href="/docs/">docs</a>. Something missing? <a href="https://github.com/ownsend-dev/ownsend/issues">Open an issue</a>.</p>
+    </div>
+    <div class="faq">
+      <details><summary>Is Ownsend an email provider or a mail server?</summary><p>Neither. Ownsend is the dashboard and API you install on your Cloudflare account. Cloudflare's Email Sending delivers the mail and Email Routing receives it; Ownsend gives your apps their keys and a send endpoint, and gives you the log, the rules and the suppression list. There is no mail server to run, and no SMTP: apps send over HTTPS.</p></details>
+      <details><summary>What does it cost?</summary><p>Ownsend is free and open source; Cloudflare bills the mail. Sending to real recipients needs the Workers Paid plan, $5 a month for the account, which includes 3,000 outbound emails a month; after those it is $0.35 per 1,000. Hard bounces count, and sends Ownsend refuses, suppressed addresses included, never reach Cloudflare. Inbound mail through Email Routing is free. On the Workers Free plan, Email Sending reaches only addresses verified on the account: enough to try Ownsend. These are Cloudflare's figures in December 2026; <a href="https://developers.cloudflare.com/email-service/platform/pricing/">its pricing page</a> has the current ones, and Ownsend's Overview shows the recipients it charged over 24 hours and 30 days.</p></details>
+      <details><summary>Is my mail going through someone else's server?</summary><p>Not through anyone's but Cloudflare's. The Worker runs on your account, sends through your account's Email Sending, receives through your zone's Email Routing, and keeps its data in your D1, KV and R2. There is no central Ownsend service. Delivery itself is Cloudflare's: the mail leaves from Cloudflare's sending infrastructure, signed for your domain. Cloudflare Email Service does not offer dedicated IP addresses.</p></details>
+      <details><summary>What does Ownsend need from me?</summary><p>A Cloudflare account with R2 enabled (free within the allowance) and a zone for your sending domain. The installer creates everything else on your account, Ownsend's own API token included, and you sign in to your Ownsend with a passkey. Cloudflare Access can be layered on top later if you want single sign-on.</p></details>
+      <details><summary>Can I use it from several apps and languages?</summary><p>Yes. Each app has its own key, the domains it may send from, and a daily budget. Anything that can make an HTTPS request can send. There are SDKs for <a href="/docs/sdks/typescript/">TypeScript</a>, <a href="/docs/sdks/go/">Go</a> and <a href="/docs/sdks/python/">Python</a>, and Resend's own SDKs work for the operations Ownsend supports, with the base URL and the key changed.</p></details>
+      <details><summary>Does it replace a newsletter or marketing tool?</summary><p>No. Ownsend is for transactional email: receipts, password resets, notifications and the other messages your application sends. It has no contact lists, campaigns or broadcasts.</p></details>
+      <details><summary>Will it tell me when something goes wrong?</summary><p>Yes. Ownsend alerts the owner by email, and by a signed webhook if you set one, when something needs attention: an app's or a domain's bounce rate or complaint rate passing its threshold, for example. An alert resolves on its own when the problem is gone. <a href="/docs/run/alerts/">The alerts page</a> lists every kind.</p></details>
+      <details><summary>Can I run two Ownsends on one account?</summary><p>No: one Ownsend per Cloudflare account. Ownsend manages things that belong to the account rather than to the Worker (the suppression list, Email Routing rules, DNS records and its API token), so two installs would fight over them. For a staging instance, use a second Cloudflare account; Ownsend runs on the Free plan.</p></details>
+      <details><summary>How do updates work?</summary><p>Open the <a href="https://install.ownsend.dev/install/">installer</a> again and sign in: it recognises the Ownsend it made and offers Update now, which uploads the new release and applies its migrations. When a release is out, the dashboard's Update Ownsend button takes you there. Data, passkeys and secrets are kept. A deploy-button copy updates when you pull the new tag into your repository; a clone, with <code>npm run deploy</code>. Releases are listed on the <a href="/changelog/">changelog</a>.</p></details>
+      <details><summary>How do I uninstall it?</summary><p>Remove your domains in Ownsend first: each removal deletes only what Ownsend created and shows you the list before you confirm. Then sign in on the <a href="https://install.ownsend.dev/uninstall/">uninstall page</a>. It finds your Ownsend however it was installed, shows what it will delete, and removes the Worker, database, storage, queues and Access application. Settings › System links to it.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="block end">
+  <div class="wrap">
+    <h2>Your apps' email, on your own account.</h2>
+    <p class="sub">About five minutes to install, and free to try: on Workers Free, Ownsend sends to the addresses you have verified.</p>
+    <div class="cta">
+      <a class="btn btn-primary" href="https://install.ownsend.dev/install/login">Install with Cloudflare <span class="arr" aria-hidden="true">→</span></a>
+      <a class="btn btn-ghost" href="/docs/">Read the docs</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<dialog class="zoom" id="zoom" closedby="any" aria-label="Screenshot at full size">
+  <form method="dialog" class="zoom-bar"><span class="zoom-cap"></span><button type="submit">Close</button></form>
+  <div class="zoom-scroll"><img alt=""></div>
+</dialog>
+
+<!-- site-chrome:footer -->
+<footer class="site">
+  <div class="wrap">
+    <span>Ownsend is open source · <a href="https://github.com/ownsend-dev/ownsend">source</a> · <a href="https://amenophis.dev">amenophis.dev</a></span>
+    <nav aria-label="Footer"><a href="/changelog/">Changelog</a><a href="/docs/">Docs</a><a href="/docs/api/">API reference</a><a href="/guides/send-email-from-cloudflare-workers/">Guides</a><a href="/vs/resend/">vs Resend</a><a href="/vs/">All comparisons</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></nav>
+  </div>
+</footer>
+<!-- /site-chrome:footer -->
+<!-- Cloudflare Web Analytics --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "4a441451ade6453483b8a2b899be379a"}'></script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+node_modules/
+samples/py/.venv/
+.astro/
+src/content/docs/sdks/
+public/favicon.svg

@@ -1,0 +1,4 @@
+# What the Python samples are type-checked against (scripts/check-samples.mjs). The ownsend pin must be the release in
+# sdk-versions.json.
+ownsend==0.1.0
+mypy==2.4.1

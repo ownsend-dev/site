@@ -1,0 +1,48 @@
+---
+title: Send your first email
+description: "Create an app and key, then send with curl or the TypeScript, Go or Python SDK."
+sidebar:
+  order: 3
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+import Sample from '../../../components/Sample.astro';
+
+1. In the dashboard, open **Apps**, create an app (or use the first-run page's), and create a key. The key is shown once: keep it in your app's secrets. Keys start `os_live_`; a [sandbox key](/docs/api/sandbox/) starts `os_test_` and sends nothing.
+2. Grant the app your sending domain.
+3. Send. The base URL is your Ownsend's host plus `/api`; `ownsend.example.com` stands in for it here. The SDKs install with `npm install ownsend` and `go get github.com/ownsend-dev/ownsend-go`. Already using Resend's SDK? Keep it and change only the base URL and the key: see [Coming from Resend](/docs/get-started/from-resend/).
+
+<Tabs syncKey="lang">
+  <TabItem label="curl">
+
+```bash
+curl https://ownsend.example.com/api/emails \
+  -H "Authorization: Bearer $OWNSEND_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"from": "Shop <noreply@mail.example.com>",
+       "to": "ann@example.org",
+       "subject": "Your receipt",
+       "text": "Thanks for your order."}'
+```
+
+  </TabItem>
+  <TabItem label="TypeScript">
+
+<Sample lang="ts" name="first-send" />
+
+  </TabItem>
+  <TabItem label="Go">
+
+<Sample lang="go" name="first-send" />
+
+  </TabItem>
+  <TabItem label="Python">
+
+<Sample lang="py" name="first-send" />
+
+  </TabItem>
+</Tabs>
+
+The reply carries the message id. What happens next (delivered, bounced, complained) shows in the dashboard's log, in [Get an email](/docs/api/get/), and in [webhooks](/docs/api/webhooks/) if the app has one.
+
+Next: [Send an email](/docs/api/send/) for every field, [Errors](/docs/api/errors/) for what can go wrong, and [Idempotency](/docs/api/send/#idempotency) before you retry.

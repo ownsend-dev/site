@@ -1,0 +1,28 @@
+---
+title: Ownsend documentation
+description: "Install Ownsend on your Cloudflare account, send and receive transactional email through its Resend-compatible API, and use the TypeScript, Go and Python SDKs."
+---
+
+import { LinkCard, CardGrid } from '@astrojs/starlight/components';
+
+Ownsend is the dashboard and API that Cloudflare Email Sending and Email Routing don't ship: an API key for every app, a log of every message and what happened to it, inbound mail routed by rules, and a suppression list that fills itself from bounces and complaints. It is one Worker on your own Cloudflare account; nobody else's mail passes through it.
+
+<CardGrid>
+  <LinkCard title="Get started" description="Install, add your sending domain, send the first email." href="/docs/get-started/install/" />
+  <LinkCard title="API reference" description="Endpoints, fields, errors, webhooks and inbound payloads." href="/docs/api/" />
+  <LinkCard title="TypeScript SDK" description="npm install ownsend" href="/docs/sdks/typescript/" />
+  <LinkCard title="Go SDK" description="go get github.com/ownsend-dev/ownsend-go" href="/docs/sdks/go/" />
+  <LinkCard title="Python SDK" description="pip install ownsend" href="/docs/sdks/python/" />
+  <LinkCard title="Agents (MCP)" description="Connect an app's agent with its key, or your own assistant as the owner." href="/docs/mcp/" />
+  <LinkCard title="Run Ownsend" description="Alerts, updating and uninstalling." href="/docs/run/alerts/" />
+  <LinkCard title="Coming from Resend" description="Change the base URL and the key; what matches and what differs." href="/docs/get-started/from-resend/" />
+  <LinkCard title="For agents" description="Every page as one plain-text file." href="/llms-full.txt" />
+</CardGrid>
+
+## The pieces
+
+- **Ownsend**, the Worker you install: dashboard, send API at `/api`, inbound handler, webhooks and [MCP servers](/docs/mcp/). Source: [ownsend-dev/ownsend](https://github.com/ownsend-dev/ownsend).
+- **The installer** at [install.ownsend.dev](https://install.ownsend.dev/install/), which creates and updates Ownsend on your account.
+- **SDKs** for [TypeScript](/docs/sdks/typescript/), [Go](/docs/sdks/go/) and [Python](/docs/sdks/python/). Resend's own SDKs also work with the base URL changed.
+
+Releases are listed on the [changelog](/changelog/).

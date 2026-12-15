@@ -1,0 +1,42 @@
+/* Ownsend's paper, ink and stamp (public/site.css) on Starlight. */
+:root, ::backdrop {
+  --sl-font: ui-sans-serif, -apple-system, "Segoe UI", system-ui, sans-serif;
+  --sl-font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --os-serif: ui-serif, "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+}
+:root[data-theme="light"], [data-theme="light"] ::backdrop {
+  --sl-color-white: #1c1a17;
+  --sl-color-gray-1: #2b2823;
+  --sl-color-gray-2: #4a453d;
+  --sl-color-gray-3: #655e52;
+  --sl-color-gray-4: #8d8476;
+  --sl-color-gray-5: #d9cfbd;
+  --sl-color-gray-6: #efe7d6;
+  --sl-color-gray-7: #f6f1e7;
+  --sl-color-black: #fffdf8;
+  --sl-color-bg: #fffdf8;
+  --sl-color-bg-nav: #f6f1e7;
+  --sl-color-bg-sidebar: #f6f1e7;
+  --sl-color-hairline: #1c1a1726;
+  --sl-color-hairline-light: #1c1a171a;
+  --sl-color-accent-low: #f6dcd0;
+  --sl-color-accent: #b0360f;
+  --sl-color-accent-high: #7d260a;
+  --sl-color-text-accent: #b0360f;
+}
+:root:not([data-theme="light"]) {
+  --sl-color-accent-low: #3a1a0e;
+  --sl-color-accent: #e0623a;
+  --sl-color-accent-high: #f2b8a2;
+  --sl-color-text-accent: #f0906c;
+  --sl-color-bg: #1a1814;
+  --sl-color-bg-nav: #15130f;
+  --sl-color-bg-sidebar: #15130f;
+}
+.sl-markdown-content :is(h1, h2, h3), h1#_top, .site-title { font-family: var(--os-serif); font-weight: 700; }
+.site-title { font-size: 1.25rem; }
+.os-title { display: flex; align-items: center; gap: .6rem; }
+.os-version { font: 600 .7rem var(--sl-font-mono); letter-spacing: .04em; color: var(--sl-color-gray-3); border: 1px solid var(--sl-color-hairline); border-radius: 999px; padding: .1rem .5rem; white-space: nowrap; }
+/* Tables: the first column is a name (a field, a tool, a code) and never breaks mid-word; the others wrap. */
+.sl-markdown-content table td:first-child, .sl-markdown-content table td:first-child code { white-space: nowrap; }
+.sl-markdown-content table td:not(:first-child) code { overflow-wrap: anywhere; }

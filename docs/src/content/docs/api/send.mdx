@@ -1,0 +1,82 @@
+---
+title: Send an email
+description: "POST /api/emails: the fields of a send, its responses, and idempotency keys."
+sidebar:
+  order: 3
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+import Sample from '../../../components/Sample.astro';
+
+`POST /api/emails` with a JSON object. The reply carries the message id; delivery is reported through webhooks and the log.
+
+<Tabs syncKey="lang">
+  <TabItem label="curl">
+
+```bash title="Request"
+curl https://ownsend.example.com/api/emails \
+  -H "Authorization: Bearer os_live_…" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: order-4821-receipt" \
+  -d '{
+    "from": "Shop <noreply@mail.example.com>",
+    "to": ["ann@example.org"],
+    "reply_to": "support@example.com",
+    "subject": "Your receipt",
+    "html": "<p>Thanks for your order.</p>",
+    "text": "Thanks for your order.",
+    "tags": [{ "name": "order", "value": "4821" }]
+  }'
+```
+
+  </TabItem>
+  <TabItem label="TypeScript">
+
+<Sample lang="ts" name="send" />
+
+  </TabItem>
+  <TabItem label="Go">
+
+<Sample lang="go" name="send" />
+
+  </TabItem>
+  <TabItem label="Python">
+
+<Sample lang="py" name="send" />
+
+  </TabItem>
+</Tabs>
+
+```json title="Response"
+{"id":"em_01M976F6YNPKKBE4TGS9VW0RTG"}
+```
+
+`from` must be on a domain the owner has granted to the app and that is verified and ready for sending. Unknown fields are refused and named in the error.
+
+### Fields
+
+| Field | Type |  | Rules |
+|----|----|----|----|
+| `from` | string | required | `"Name <local@domain>"` or `"local@domain"`. The domain must be granted to the app. |
+| `to` | string or string\[\] | required | At least one recipient. |
+| `cc`, `bcc` | string or string\[\] | optional | `to`, `cc` and `bcc` together name at most 50 recipients. Duplicates (case-insensitive) are sent once. |
+| `reply_to` | string or string\[\] | optional | One address only. An array with more than one element rejects the request. |
+| `subject` | string | required | At most 998 bytes, no line breaks or control characters. With a `template` that has a subject, optional. |
+| `html`, `text` | string | one of | At least one body part, or a `template`. |
+| `template` | object | optional | `{ id, variables }`: send a published template instead of `html` and `text`. See [Templates](/docs/api/templates/). |
+| `headers` | object | optional | Header name to string value. Any `X-*` header, or one from Cloudflare's allowlist (`In-Reply-To`, `References`, `List-Unsubscribe`, `List-Unsubscribe-Post`, `Precedence`, `Auto-Submitted`, `Importance`, `Priority`, and so on). Not `From`, `To`, `Cc`, `Bcc`, `Subject`, `Reply-To` (use their fields) and not `X-Ownsend-*` (reserved; Ownsend sets `X-Ownsend-Id` and `X-Ownsend-App`). At most 20 non-X headers, 100 bytes per name, 2048 bytes per value, 16 KiB in all. |
+| `attachments` | object\[\] | optional | At most 32 of `{ filename, content \| path, content_type?, content_id? }`. `content` is base64; `path` is an https URL fetched before admission (10 s, no redirects, no IP literals, not Ownsend's own host). `content_id` makes the part inline. The whole message, attachments included, stays under 25 MiB. |
+| `tags` | object\[\] | optional | At most 10 of `{ name, value }`, each at most 256 bytes. Stored with the message, not sent. |
+| `scheduled_at` | string | optional | Send later: ISO 8601 or words, at most 30 days ahead. See [Schedule an email](/docs/api/schedule/). |
+
+### Responses
+
+- `200 { "id", "message_id" }`: Cloudflare accepted the message, for all recipients or some of them (the per-recipient outcome is in the log, in [GET](/docs/api/get/), and in webhooks). `message_id` is the RFC `Message-ID` Cloudflare gave the message, for `In-Reply-To` and `References` in later mail.
+- `202 { "id", "status": "unknown" }`: Cloudflare did not answer within 15 seconds. Do not retry; reconciliation settles the recipients and webhooks follow.
+- Errors as listed in [Errors](/docs/api/errors/).
+
+Recipients on the [suppression list](/docs/run/suppressions/) are kept in the message as `suppressed` and not sent or charged; when every recipient is suppressed the request fails with `422 all_recipients_suppressed`.
+
+### Idempotency
+
+Send an `Idempotency-Key` header (1 to 256 characters) and Ownsend remembers the outcome for 24 hours per app. A repeat with the same key and the same body returns the stored response with `Idempotent-Replayed: true`; the same key with a different body is `409 invalid_idempotent_request`; a repeat while the first is still running is `409 concurrent_idempotent_requests`; a key whose first request was not admitted is `409 idempotent_request_rejected`. Without the header, an identical body from the same app within 60 seconds is also replayed.

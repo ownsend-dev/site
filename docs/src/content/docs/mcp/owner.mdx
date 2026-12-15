@@ -1,0 +1,103 @@
+---
+title: Owner server
+description: "The MCP server for the owner's agent: OAuth or an owner token, read and operate scopes, every tool."
+sidebar:
+  order: 2
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+
+The owner operates Ownsend itself through this server, `POST /mcp/owner`. It takes an OAuth access token or an owner token from Settings › Agents, never an app key; app keys never open it. Without a token it answers 401 with `WWW-Authenticate: Bearer resource_metadata=…`, so an MCP client discovers the authorization server (`/.well-known/oauth-authorization-server`), identifies itself by the URL of its client metadata document or registers itself (RFC 7591), as a public client with PKCE S256, and sends the owner to the consent page under `/app/connect`, which Access protects. The owner picks `courier.read` or `courier.read courier.operate`; access tokens last an hour, refresh tokens rotate, and a replayed refresh token ends the connection.
+
+## Connect a client
+
+`ownsend.example.com` stands in for your Ownsend's host. With OAuth the client opens the consent page in your browser and you choose what it may do. A token from Settings › Agents suits clients without OAuth and scripts; the examples read it from the `OWNSEND_OWNER_TOKEN` environment variable.
+
+<Tabs syncKey="agent">
+  <TabItem label="Claude Code">
+
+```bash title="With OAuth"
+claude mcp add --transport http ownsend-owner https://ownsend.example.com/mcp/owner
+# then, in Claude Code: /mcp → Authenticate
+```
+
+```bash title="With a token"
+claude mcp add --transport http ownsend-owner https://ownsend.example.com/mcp/owner \
+  --header "Authorization: Bearer $OWNSEND_OWNER_TOKEN"
+```
+
+  </TabItem>
+  <TabItem label="Codex">
+
+```bash title="With OAuth"
+codex mcp add ownsend-owner --url https://ownsend.example.com/mcp/owner
+codex mcp login ownsend-owner
+```
+
+```toml title="With a token: ~/.codex/config.toml"
+[mcp_servers.ownsend-owner]
+url = "https://ownsend.example.com/mcp/owner"
+bearer_token_env_var = "OWNSEND_OWNER_TOKEN"
+```
+
+  </TabItem>
+  <TabItem label="Gemini CLI">
+
+```json title="With OAuth: ~/.gemini/settings.json, then /mcp auth ownsend-owner"
+{
+  "mcpServers": {
+    "ownsend-owner": { "httpUrl": "https://ownsend.example.com/mcp/owner", "oauth": { "enabled": true } }
+  }
+}
+```
+
+```bash title="With a token"
+gemini mcp add --transport http ownsend-owner https://ownsend.example.com/mcp/owner \
+  --header "Authorization: Bearer $OWNSEND_OWNER_TOKEN"
+```
+
+  </TabItem>
+  <TabItem label="Cursor">
+
+```json title="With a token: .cursor/mcp.json (project) or ~/.cursor/mcp.json"
+{
+  "mcpServers": {
+    "ownsend-owner": {
+      "url": "https://ownsend.example.com/mcp/owner",
+      "headers": { "Authorization": "Bearer ${env:OWNSEND_OWNER_TOKEN}" }
+    }
+  }
+}
+```
+
+  </TabItem>
+  <TabItem label="VS Code">
+
+```json title="With a token: .mcp.json (workspace) or ~/.copilot/mcp-config.json"
+{
+  "mcpServers": {
+    "ownsend-owner": {
+      "type": "http",
+      "url": "https://ownsend.example.com/mcp/owner",
+      "headers": { "Authorization": "Bearer ${OWNSEND_OWNER_TOKEN}" }
+    }
+  }
+}
+```
+
+  </TabItem>
+  <TabItem label="Any client">
+
+Streamable HTTP, stateless. With OAuth: the 401 names the resource metadata; register as a public client with PKCE S256. With a token: `Authorization: Bearer <token>` on each POST.
+
+  </TabItem>
+</Tabs>
+
+## Scopes and tools
+
+| Scope | Tools |
+|----|----|
+| `read` | `overview`, `account`, `search_log` (with `sandbox: "only"` or `"hide"`), `get_email`, `get_inbound`, `get_rejection`, `list_apps`, `get_app`, `list_deliveries`, `list_domains`, `list_zones`, `get_domain`, `list_suppressions`, `list_alerts`, `get_alert_settings`, `list_templates`, `get_template`: what the dashboard shows, with the same filters and paging. |
+| `operate` | The read tools plus the dashboard's actions and forms: `pause_app`, `resume_app`, `add_suppression`, `remove_suppression`, `replay_delivery`, `acknowledge_alert`, `set_alert_settings`, `test_alerts` (see [Alerts](/docs/run/alerts/)); templates `create_template`, `update_template`, `publish_template` (with `version` to roll back); domains `add_domain` (preview or create), `run_domain_stage` (until `done`), `check_domain_records`, `set_domain_receiving`, `patch_domain`, `get_domain_rules`, `put_domain_rules`, `list_destinations`, `add_destination`, `remove_domain` (plan first); apps `create_app`, `update_app`, `add_grant`, `remove_grant`, `create_key` (with an optional `name`, and `mode: "test"` for a [sandbox key](/docs/api/sandbox/)), `rename_key`, `rotate_key`, `revoke_key`, `rotate_webhook_secret`, `archive_app` (plan first), `unarchive_app`. Each is audited as `owner_token:<id>`; keys and secrets are returned once. A read-only connection calling one gets a tool error `scope_insufficient`. |
+
+Transport and error shapes are on the [overview](/docs/mcp/).

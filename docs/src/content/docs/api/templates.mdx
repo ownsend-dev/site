@@ -1,0 +1,54 @@
+---
+title: Templates
+description: "Send an email from a template written in the dashboard, passing only the values that change."
+sidebar:
+  order: 4
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+import Sample from '../../../components/Sample.astro';
+
+Write an email once in the dashboard, then send it with only the values that change. The request shape is Resend's.
+
+<Tabs syncKey="lang">
+  <TabItem label="curl">
+
+```bash title="Request"
+curl https://ownsend.example.com/api/emails \
+  -H "Authorization: Bearer os_live_…" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "to": ["ann@example.org"],
+    "template": {
+      "id": "order-confirmation",
+      "variables": { "PRODUCT": "Desk lamp", "PRICE": 49 }
+    }
+  }'
+```
+
+  </TabItem>
+  <TabItem label="TypeScript">
+
+<Sample lang="ts" name="template" />
+
+  </TabItem>
+  <TabItem label="Go">
+
+<Sample lang="go" name="template" />
+
+  </TabItem>
+  <TabItem label="Python">
+
+<Sample lang="py" name="template" />
+
+  </TabItem>
+</Tabs>
+
+- `template.id` is the template's id (`tpl_…`) or its alias. Only a published template can be sent.
+- The template's `subject`, `from` and `reply_to` apply when the request leaves them out; the request's own win. `html` and `text` cannot be given alongside a template.
+- Placeholders are `{{{KEY}}}` (`{{KEY}}` also works). Values are strings (at most 2,000 characters) or numbers, HTML-escaped in the HTML body and inserted as they are in the subject and the text body. There is no logic in a template.
+- A variable the request does not give takes its fallback. A variable with no fallback is required: without it the send is refused with `422 validation_error` naming `template.variables.KEY`. Values for keys the template does not declare are ignored.
+- A template without a text part gets one generated from its HTML.
+- Templates work in [batches](/docs/api/batch/) too, each email with its own.
+
+Publishing makes the draft a new numbered version; sends use the published version until the next publish, and you can roll back to any earlier one. The Log shows which template and version each email was rendered from, and an `Idempotency-Key` retry still replays after a republish. Templates are written in the dashboard (Templates, with a live preview and a test send) or by owner agents; apps list the published ones with the MCP tool `list_templates`.
