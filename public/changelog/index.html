@@ -46,6 +46,18 @@
     <p class="lead">One entry per release, newest first. Upgrading: installed with Cloudflare, open <a href="https://install.ownsend.dev/install/">the installer</a> and choose Update now (the dashboard's Update Ownsend button opens it); made with the deploy button, pull the tag from the template into your copy and Workers Builds deploys it; from a clone, pull and run <code>npm run deploy</code>.</p>
   </section>
 
+  <section id="v0-1-39">
+    <h2>0.1.39 <span class="meta">· 15 December 2026</span></h2>
+    <p>One fix for new installs.</p>
+    <ul>
+      <li>A fresh install no longer warns that its Cloudflare token has no <code>D1: Read</code>. Cloudflare can take a few minutes to accept a new token for D1; Ownsend recorded that as a missing permission until you pressed Re-test. For an hour after a token is connected, the line now reads "not confirmed yet" and Ownsend asks again by itself every 15 minutes.</li>
+      <li>The installer's source now lives in <a href="https://github.com/ownsend-dev/ownsend/tree/main/installer">the same repository as the application</a>, and each release deploys the installer from the tagged commit.</li>
+      <li>Ownsend is <a href="https://github.com/ownsend-dev/ownsend/blob/main/LICENSE">MIT licensed</a>.</li>
+      <li>No database migration in this release.</li>
+    </ul>
+    <p><a href="https://github.com/ownsend-dev/ownsend/releases/tag/v0.1.39">Release on GitHub</a></p>
+  </section>
+
   <section id="v0-1-38">
     <h2>0.1.38 <span class="meta">· 13 December 2026</span></h2>
     <p>Two fixes, and a third SDK.</p>
