@@ -15,7 +15,10 @@ v="$(python3 -c 'import json; print(json.load(open("public/version.json"))["vers
 
 # Dates in the sitemaps come from the history: ask for all of it where the checkout was made shallow.
 if [ "$(git rev-parse --is-shallow-repository 2>/dev/null || echo false)" = "true" ]; then
-  git fetch --quiet --unshallow 2>/dev/null || echo "note: shallow checkout, and the full history could not be fetched: the sitemaps carry no dates" >&2
+  if git fetch --quiet --unshallow 2>/dev/null; then echo "history: the checkout was shallow, the rest was fetched"
+  else echo "note: shallow checkout, and the full history could not be fetched: the sitemaps carry no dates" >&2; fi
+else
+  echo "history: full"
 fi
 
 ( cd docs && npm ci --no-audit --no-fund >/dev/null && OWNSEND_VERSION="$v" npm run build >/dev/null ) || { echo "the docs did not build (cd docs && npm ci && npm run build)" >&2; exit 1; }
