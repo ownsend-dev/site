@@ -12,13 +12,13 @@ Ownsend is one Worker on your Cloudflare account, with its own database and stor
 | Resource | Name | What it holds or does |
 |----|----|----|
 | Worker | `ownsend` by default | Everything: the API, the dashboard, the queue consumers, the scheduled jobs and the inbound mail handler. |
-| D1 database | `courier` | Settings, apps, keys, domains, rules, the send and inbound logs, templates, the activity log. |
-| R2 bucket | `courier` | Bodies of sent emails, stored inbound messages and their attachments. |
-| KV namespace | `courier` | Ownsend's Cloudflare API token (encrypted) and a few small settings. |
-| Queues | `courier-events`, `courier-jobs` | Delivery events from Cloudflare, and Ownsend's own background work: webhook deliveries, scheduled sends. |
+| D1 database | `ownsend` | Settings, apps, keys, domains, rules, the send and inbound logs, templates, the activity log. |
+| R2 bucket | `ownsend` | Bodies of sent emails, stored inbound messages and their attachments. |
+| KV namespace | `ownsend` | Ownsend's Cloudflare API token (encrypted) and a few small settings. |
+| Queues | `ownsend-events`, `ownsend-jobs` | Delivery events from Cloudflare, and Ownsend's own background work: webhook deliveries, scheduled sends. |
 | Cron triggers | every 5 and 15 minutes, daily at 03:17 UTC | Catching up on delivery states, checking domains and the suppression list, deleting what has expired. |
 
-The storage keeps the name `courier`, Ownsend's name before it was renamed: renaming a database would mean moving your data. A Deploy-button install uses the names you gave in Cloudflare's form.
+A Deploy-button install uses the names you gave in Cloudflare's form.
 
 Each [domain](/docs/run/domains/) adds a sending domain, its DNS records and an event subscription, plus Email Routing records and a catch-all rule if it receives. If you sign in through Cloudflare Access, there is also an Access application for the dashboard.
 
