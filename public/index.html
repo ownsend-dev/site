@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ownsend: self-hosted transactional email on Cloudflare</title>
-<meta name="description" content="Open-source transactional email on your own Cloudflare account: a Resend-compatible API, a key per app, a send log, inbound rules and suppressions.">
+<title>Ownsend: self-hosted transactional email API on Cloudflare</title>
+<meta name="description" content="Send and receive email from your apps with an open-source transactional email API on your own Cloudflare account. Resend-compatible, every message logged.">
 <link rel="canonical" href="https://ownsend.dev/">
 <meta name="theme-color" content="#f6f1e7">
 <meta property="og:site_name" content="Ownsend">
-<meta property="og:title" content="Ownsend: self-hosted transactional email on Cloudflare">
+<meta property="og:title" content="Ownsend: self-hosted transactional email API on Cloudflare">
 <meta property="og:description" content="One Worker on your own Cloudflare account: an API key per app, a send endpoint, a log of every message, inbound rules and suppressions. Open source.">
 <meta property="og:url" content="https://ownsend.dev/">
 <meta property="og:type" content="website">
@@ -17,7 +17,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Ownsend: self-hosted transactional email on Cloudflare Email Service">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Ownsend: self-hosted transactional email on Cloudflare">
+<meta name="twitter:title" content="Ownsend: self-hosted transactional email API on Cloudflare">
 <meta name="twitter:description" content="One Worker on your own Cloudflare account: an API key per app, a send endpoint, a log of every message, inbound rules and suppressions. Open source.">
 <meta name="twitter:image" content="https://ownsend.dev/og.png?v=4">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -48,7 +48,7 @@
     <div>
       <p class="kicker">Open source · runs on your Cloudflare account</p>
       <h1>Your apps' email. <em>Your Cloudflare account.</em></h1>
-      <p class="lead">Ownsend is transactional email you install on your own Cloudflare account. Send from every app with its own API key, receive replies, and follow each message to delivery in one dashboard. No servers to maintain.</p>
+      <p class="lead">Ownsend is a transactional email API you install on your own Cloudflare account. Send email from every app with its own API key, receive incoming email as a webhook, and follow each message to delivery in one dashboard. No servers to maintain.</p>
       <div class="cta">
         <a class="btn btn-primary" href="https://install.ownsend.dev/install/login">Install with Cloudflare <span class="arr" aria-hidden="true">→</span></a>
         <a class="btn btn-ghost" href="#dashboard">Explore the dashboard</a>
@@ -159,7 +159,7 @@
     <ul class="benefits">
       <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/></svg><h3>Run every project's email from one place</h3><p>Each app sends with its own key, from the domains you grant it, under a daily budget. A leaked key or a loop stops at that one app: pause it or rotate its key, and the others keep sending.</p><a href="/docs/run/apps/">Apps, keys and budgets →</a></li>
       <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h13"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/></svg><h3>Find the message that never arrived</h3><p>Search the log by recipient. Each one shows its state, Cloudflare's delivery events and the receiving server's answer, and each webhook delivery is kept with what your app replied.</p><a href="/docs/api/webhooks/">Events and webhooks →</a></li>
-      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h9l4-6h5M12 12l4 6h5"/></svg><h3>Hand incoming mail to your software</h3><p>Route what arrives at any address on your domain: forward it to a verified address, post it to an app's webhook with links to the attachments, or store it for the app to read over the API.</p><a href="/docs/api/inbound/">Receiving email →</a></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h9l4-6h5M12 12l4 6h5"/></svg><h3>Receive incoming email in your apps</h3><p>Route what arrives at any address on your domain: forward it to a verified address, post it to an app's webhook with links to the attachments, or store it for the app to read over the API.</p><a href="/docs/api/inbound/">Receiving email →</a></li>
     </ul>
   </div>
 </section>
@@ -168,7 +168,7 @@
   <div class="wrap split">
     <div>
       <p class="eyebrow">The API</p>
-      <h2>One request sends it. The log tells you what happened.</h2>
+      <h2>Send an email with one request. The log tells you what happened.</h2>
       <p class="sub">Each app sends with its own key. The reply carries the message id; delivery, bounce and complaint events follow in the log and to your webhook.</p>
       <p class="more"><a href="/docs/api/">Read the API reference →</a> Endpoints, fields, errors, webhook payloads and signature checks.</p>
       <p class="more">Or send through an SDK: <a href="/docs/sdks/typescript/">TypeScript</a> (<code>npm install ownsend</code>), <a href="/docs/sdks/go/">Go</a> (<code>go get github.com/ownsend-dev/ownsend-go</code>) and <a href="/docs/sdks/python/">Python</a> (<code>pip install ownsend</code>).</p>
