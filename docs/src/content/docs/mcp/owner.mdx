@@ -7,7 +7,7 @@ sidebar:
 
 import { Tabs, TabItem } from '@astrojs/starlight/components';
 
-The owner operates Ownsend itself through this server, `POST /mcp/owner`. It takes an OAuth access token or an owner token from Settings › Agents, never an app key; app keys never open it. Without a token it answers 401 with `WWW-Authenticate: Bearer resource_metadata=…`, so an MCP client discovers the authorization server (`/.well-known/oauth-authorization-server`), identifies itself by the URL of its client metadata document or registers itself (RFC 7591), as a public client with PKCE S256, and sends the owner to the consent page under `/app/connect`, which Access protects. The owner picks `courier.read` or `courier.read courier.operate`; access tokens last an hour, refresh tokens rotate, and a replayed refresh token ends the connection.
+The owner operates Ownsend itself through this server, `POST /mcp/owner`. It takes an OAuth access token or an owner token from Settings › Agents, never an app key; app keys never open it. Without a token it answers 401 with `WWW-Authenticate: Bearer resource_metadata=…`, so an MCP client discovers the authorization server (`/.well-known/oauth-authorization-server`), identifies itself by the URL of its client metadata document or registers itself (RFC 7591), as a public client with PKCE S256, and sends the owner to the consent page under `/app/connect`, which Access protects. The owner picks `ownsend.read` or `ownsend.read ownsend.operate`; access tokens last an hour, refresh tokens rotate, and a replayed refresh token ends the connection.
 
 ## Connect a client
 

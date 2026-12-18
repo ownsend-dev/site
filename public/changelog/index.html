@@ -46,6 +46,20 @@
     <p class="lead">One entry per release, newest first. Upgrading: installed with Cloudflare, open <a href="https://install.ownsend.dev/install/">the installer</a> and choose Update now (the dashboard's Update Ownsend button opens it); made with the deploy button, pull the tag from the template into your copy and Workers Builds deploys it; from a clone, pull and run <code>npm run deploy</code>.</p>
   </section>
 
+  <section id="v0-1-40">
+    <h2>0.1.40 <span class="meta">· 17 December 2026</span></h2>
+    <p>One name everywhere, and two fixes.</p>
+    <ul>
+      <li>Everything Ownsend creates on your account is now named after it. The Worker, the database, the bucket and the KV namespace are <code>ownsend</code>; the queues are <code>ownsend-events</code> and <code>ownsend-jobs</code>. <a href="/docs/mcp/owner/">Agents</a> ask for <code>ownsend.read</code> and <code>ownsend.operate</code>, the system app sends from <code>ownsend@&lt;your domain&gt;</code>, and the installer's token is called "Ownsend (&lt;worker&gt;, installer)". <a href="/docs/run/self-hosting/">What is on your account</a> lists them.</li>
+      <li>An install made with an earlier version is not updated in place by this one. Its queues, database, bucket and KV namespace have the earlier names, and the installer no longer looks for those: rename them at Cloudflare first, or the installer will not recognise the install.</li>
+      <li>After the update you sign in once more. API keys, webhooks and the connections your agents already have keep working.</li>
+      <li>Two emails sent less than a minute apart no longer open a "no delivery events" <a href="/docs/run/alerts/">alert</a> an hour later, for mail that was delivered.</li>
+      <li>A <code>D1: Read</code> failed line on the Cloudflare token is asked again once a day, so it clears by itself once Cloudflare accepts the token or the permission is added.</li>
+      <li>No database migration in this release.</li>
+    </ul>
+    <p><a href="https://github.com/ownsend-dev/ownsend/releases/tag/v0.1.40">Release on GitHub</a></p>
+  </section>
+
   <section id="v0-1-39">
     <h2>0.1.39 <span class="meta">· 15 December 2026</span></h2>
     <p>One fix for new installs.</p>
@@ -91,11 +105,11 @@
 
   <section id="v0-1-36">
     <h2>0.1.36 <span class="meta">· 13 December 2026</span></h2>
-    <p>The last <code>Courier</code> names in the API become <code>Ownsend</code>. This changes names your code may read, with no period where both work: check the first three points before you update.</p>
+    <p>The last <code>Ownsend</code> names in the API become <code>Ownsend</code>. This changes names your code may read, with no period where both work: check the first three points before you update.</p>
     <ul>
-      <li><a href="/docs/api/webhooks/">Webhooks</a> are signed in <code>Ownsend-Signature</code> (was <code>Courier-Signature</code>), and carry <code>Ownsend-Event-Id</code> and <code>Ownsend-Delivery-Id</code>. The signature is computed as before, so a receiver only has to read the new header. The owner's <a href="/docs/run/alerts/">alert webhook</a> changes the same way.</li>
-      <li>Every API answer carries its request id in <code>X-Ownsend-Request-Id</code> (was <code>X-Courier-Request-Id</code>).</li>
-      <li><a href="/docs/api/get/">Reading an email</a> returns the per-recipient status in an <code>ownsend</code> object (was <code>courier</code>). In alert webhooks the install's host is in <code>data.ownsend</code>.</li>
+      <li><a href="/docs/api/webhooks/">Webhooks</a> are signed in <code>Ownsend-Signature</code>, and carry <code>Ownsend-Event-Id</code> and <code>Ownsend-Delivery-Id</code>. The signature is computed as before, so a receiver only has to read the new header. The owner's <a href="/docs/run/alerts/">alert webhook</a> changes the same way.</li>
+      <li>Every API answer carries its request id in <code>X-Ownsend-Request-Id</code>.</li>
+      <li><a href="/docs/api/get/">Reading an email</a> returns the per-recipient status in an <code>ownsend</code> object. In alert webhooks the install's host is in <code>data.ownsend</code>.</li>
       <li>The SDKs follow: <a href="/docs/sdks/typescript/">ownsend 0.2.0</a> and <a href="/docs/sdks/go/">ownsend-go v0.2.0</a> use the new names and need this version of Ownsend. Update them together. An older SDK still sends, but gets no request id and no status object from 0.1.36.</li>
       <li>Mail that Ownsend sends carries <code>X-Ownsend-Id</code> and <code>X-Ownsend-App</code>, and apps may not set headers starting <code>X-Ownsend-</code>. Sandbox message ids end in <code>@sandbox.ownsend.invalid</code>.</li>
       <li>Every example in the <a href="/docs/api/">API reference</a> now comes in curl, TypeScript and Go; pick one and every page follows.</li>
@@ -215,7 +229,7 @@
     <h2>0.1.26 <span class="meta">· 12 December 2026</span></h2>
     <p>0.1.25, for every install path.</p>
     <ul>
-      <li>The same Ownsend as 0.1.25. That release reached the installer but not the courier-template repository, because the template's tests did not pass its export; 0.1.26 fixes the tests and ships to both. Made with the deploy button, update to this tag.</li>
+      <li>The same Ownsend as 0.1.25. That release reached the installer but not the template repository, because the template's tests did not pass its export; 0.1.26 fixes the tests and ships to both. Made with the deploy button, update to this tag.</li>
       <li>No database migration in this release.</li>
     </ul>
     <p><a href="https://github.com/ownsend-dev/ownsend/releases/tag/v0.1.26">Release on GitHub</a></p>
@@ -282,7 +296,7 @@
     <h2>0.1.20 <span class="meta">· 11 December 2026</span></h2>
     <p>The system app is named Ownsend.</p>
     <ul>
-      <li>The built-in system app, which sends alerts, tests and the domain checks, is now called <code>ownsend</code>. If one of your own apps already has that name, the system app keeps <code>courier</code>. Both names are reserved for new apps.</li>
+      <li>The built-in system app, which sends alerts, tests and the domain checks, is called <code>ownsend</code>, and the name is reserved: your own apps cannot take it.</li>
       <li>Settings' checks expect the new migration, so an update that skipped it shows up there.</li>
       <li>This release adds one database migration; the update applies it.</li>
     </ul>
@@ -291,9 +305,9 @@
 
   <section id="v0-1-19">
     <h2>0.1.19 <span class="meta">· 11 December 2026</span></h2>
-    <p>Courier is now Ownsend. Templates, push alerts, message content in the Log, and MCP 2026-07-28.</p>
+    <p>Ownsend is now Ownsend. Templates, push alerts, message content in the Log, and MCP 2026-07-28.</p>
     <ul>
-      <li>Courier is renamed Ownsend: the site moves to <a href="https://ownsend.dev">ownsend.dev</a> and the installer to install.ownsend.dev. Nothing changes for your install: its Worker, database and queues keep their <code>courier</code> names, API keys, the <code>X-Courier-*</code> headers and <code>Courier-Signature</code> stay as they are, and existing MCP connections keep working.</li>
+      <li>The project is named Ownsend: the site is at <a href="https://ownsend.dev">ownsend.dev</a> and the installer at install.ownsend.dev. Nothing changes for your install: API keys and existing MCP connections keep working.</li>
       <li>Templates: write one in the dashboard with a live preview, keep versions and roll back, send a test, then send with Resend's <code>template: { id, variables }</code>. Apps and the owner's agent reach them over MCP too.</li>
       <li>Alerts can go to a signed webhook beside email, with muted kinds and quiet hours that end in a digest. New alerts: complaint rate, an app's failing webhook, a daily budget close to its limit, and a rotated key still in use.</li>
       <li>The Log's side panel says whether a message's content was kept and where to turn it on. New apps keep content for up to 7 days by default; App › Sending turns it off. Existing apps keep their setting.</li>
@@ -306,15 +320,15 @@
 
   <section id="v0-1-18">
     <h2>0.1.18 <span class="meta">· 10 December 2026</span></h2>
-    <p>Scheduled sends, sandbox keys, inbound mail you can poll, and an update notice in Courier.</p>
+    <p>Scheduled sends, sandbox keys, inbound mail you can poll, and an update notice in Ownsend.</p>
     <ul>
       <li>Schedule an email with <code>scheduled_at</code> (ISO 8601 or words such as <code>in 1 hour</code>, up to 30 days ahead), then move it with <code>PATCH /api/emails/{id}</code> or cancel it with <code>POST /api/emails/{id}/cancel</code>, as on Resend. See <a href="/docs/api/schedule/">Schedule an email</a>.</li>
       <li>Sandbox keys (<code>cr_test_…</code>) for staging and CI: their emails are checked like any other and recorded as delivered, with a preview, but never sent and never charged to the daily budget. The Log tags them and can show or hide them. See <a href="/docs/api/sandbox/">Sandbox keys</a>.</li>
       <li><code>GET /api/inbound</code> and the MCP tool <code>list_inbound</code> list an app's inbound mail with a cursor, so an app can poll instead of running a webhook. See <a href="/docs/api/inbound/#inbound-list">List inbound</a>.</li>
-      <li>Courier checks once a day for a newer release and says how to update. Nothing about your Courier is sent; turn it off in Settings › System › About.</li>
+      <li>Ownsend checks once a day for a newer release and says how to update. Nothing about your Ownsend is sent; turn it off in Settings › System › About.</li>
       <li>API keys can have a name, shown on the Keys tab and in the audit log.</li>
       <li>Removing a domain lists what stays at Cloudflare, including the <code>_dmarc</code> record, and why.</li>
-      <li>Queue messages that fail every retry are recorded as dead letters by Courier itself, so a renamed install no longer loses them in an unused queue. The <code>-dlq</code> queues of an older install can be deleted.</li>
+      <li>Queue messages that fail every retry are recorded as dead letters by Ownsend itself, so a renamed install no longer loses them in an unused queue. The <code>-dlq</code> queues of an older install can be deleted.</li>
       <li>The Log keeps its Subject column visible on mid-sized screens.</li>
       <li>This release adds four database migrations; the update applies them.</li>
     </ul>
@@ -325,10 +339,10 @@
     <h2>0.1.17 <span class="meta">· 9 December 2026</span></h2>
     <p>Batch sending, the audit log in the dashboard, and Resend compatibility checked with Resend's own SDK.</p>
     <ul>
-      <li><code>POST /api/emails/batch</code> sends up to 100 emails in one request, as Resend's <code>batch.send</code> does: strict or permissive validation, ids in request order, idempotency per email. Courier admits the emails in the request and sends them from its queue within seconds. See <a href="/docs/api/batch/">the API reference</a>.</li>
+      <li><code>POST /api/emails/batch</code> sends up to 100 emails in one request, as Resend's <code>batch.send</code> does: strict or permissive validation, ids in request order, idempotency per email. Ownsend admits the emails in the request and sends them from its queue within seconds. See <a href="/docs/api/batch/">the API reference</a>.</li>
       <li>Settings › Activity shows the audit log: sign-ins, agents, apps, domains and settings, filtered by kind and by who did it. Agents with read access can search it too, with the owner MCP's <code>search_audit</code>.</li>
       <li>The email in the header opens an account menu with Sign out on every page. A sign-in that left no passkey shows when it ends.</li>
-      <li>Every release now runs Resend's own Node SDK against Courier with only the base URL changed. <a href="/vs/resend/#sdk">What it covers</a>.</li>
+      <li>Every release now runs Resend's own Node SDK against Ownsend with only the base URL changed. <a href="/vs/resend/#sdk">What it covers</a>.</li>
       <li>This release adds a database migration; the update applies it.</li>
     </ul>
     <p><a href="https://github.com/ownsend-dev/ownsend/releases/tag/v0.1.17">Release on GitHub</a></p>
@@ -339,8 +353,8 @@
     <p>Sign in with Cloudflare gets its own page, asking for three permissions.</p>
     <ul>
       <li>Sign in with Cloudflare now opens <a href="https://install.ownsend.dev/signin/">a page of its own</a>: Cloudflare asks only for your user details, the account's settings (read) and Workers Editor. No sensitive permission to switch on, no checks, no update.</li>
-      <li>Your Cloudflare sign-in is revoked as soon as Courier answers, and the one-time secret is removed.</li>
-      <li>Courier uses up the installer's one-time secret the first time it answers with it, so one left behind opens nothing.</li>
+      <li>Your Cloudflare sign-in is revoked as soon as Ownsend answers, and the one-time secret is removed.</li>
+      <li>Ownsend uses up the installer's one-time secret the first time it answers with it, so one left behind opens nothing.</li>
     </ul>
     <p><a href="https://github.com/ownsend-dev/ownsend/releases/tag/v0.1.16">Release on GitHub</a></p>
   </section>
@@ -351,16 +365,16 @@
     <ul>
       <li>The passkey prompt offers <b>Use a phone or tablet</b> for every passkey: scan the code with the phone that holds yours, and nothing is left on the computer.</li>
       <li>Sign in with Cloudflare from the sign-in page. Back from Cloudflare, choose to register this device, or <b>Just this once</b>: a session of 12 hours at most, with no passkey, for a borrowed or shared computer.</li>
-      <li>Installer: arriving from Courier's sign-in page reads as signing in, not only recovery.</li>
+      <li>Installer: arriving from Ownsend's sign-in page reads as signing in, not only recovery.</li>
     </ul>
     <p><a href="https://github.com/ownsend-dev/ownsend/releases/tag/v0.1.15">Release on GitHub</a></p>
   </section>
 
   <section id="v0-1-14">
     <h2>0.1.14 <span class="meta">· 9 December 2026</span></h2>
-    <p>Courier's sign-in and passkey pages get the installer's look.</p>
+    <p>Ownsend's sign-in and passkey pages get the installer's look.</p>
     <ul>
-      <li>Sign-in, recovery and passkey creation share the installer's style, light and dark, so going between Courier and the installer reads as one product.</li>
+      <li>Sign-in, recovery and passkey creation share the installer's style, light and dark, so going between Ownsend and the installer reads as one product.</li>
       <li>Recovery shows its two ways side by side: with Cloudflare (recommended) or with a claim code, in numbered steps.</li>
       <li>An expired passkey link points to Finish with Cloudflare.</li>
       <li>Installer: a checking state while it reads your account, and recovery wording from the first screen.</li>
@@ -372,22 +386,22 @@
     <h2>0.1.13 <span class="meta">· 9 December 2026</span></h2>
     <p>Finish an install and recover lost passkeys by signing in with Cloudflare, not by editing a Worker variable.</p>
     <ul>
-      <li>Finish with Cloudflare: a Courier the installer set up whose passkey was never created (the link expired, or the address was not reachable yet) is finished from its setup page; the installer gets it a fresh passkey link.</li>
+      <li>Finish with Cloudflare: a Ownsend the installer set up whose passkey was never created (the link expired, or the address was not reachable yet) is finished from its setup page; the installer gets it a fresh passkey link.</li>
       <li>Recover with Cloudflare: lost passkeys, or a new address? The sign-in page's recovery sends you through the installer, which adds a passkey for the owner and brings you back to the address you came from. Your other passkeys stay.</li>
-      <li>Both bring an older Courier up to this release first. The claim code stays for deploy-button and clone installs.</li>
-      <li>Hand-over: the installer checks that your browser reaches Courier's address first, waits up to a minute, then explains the DNS cache and offers workers.dev.</li>
-      <li>Reloading a passkey link opens Courier instead of showing an error.</li>
+      <li>Both bring an older Ownsend up to this release first. The claim code stays for deploy-button and clone installs.</li>
+      <li>Hand-over: the installer checks that your browser reaches Ownsend's address first, waits up to a minute, then explains the DNS cache and offers workers.dev.</li>
+      <li>Reloading a passkey link opens Ownsend instead of showing an error.</li>
     </ul>
     <p><a href="https://github.com/ownsend-dev/ownsend/releases/tag/v0.1.13">Release on GitHub</a></p>
   </section>
 
   <section id="v0-1-12">
     <h2>0.1.12 <span class="meta">· 9 December 2026</span></h2>
-    <p>Choose Courier's address when you install.</p>
+    <p>Choose Ownsend's address when you install.</p>
     <ul>
-      <li>Installer: pick Cloudflare's workers.dev address or a subdomain of one of your domains, from a list of the account's domains. The name is checked before anything is made, attached to Courier, and your passkey is registered there. The workers.dev address keeps working too.</li>
-      <li>Updating: Open Courier goes to the address your passkey was made on; the queue consumers step says when they were already in place.</li>
-      <li>Uninstall: Courier's custom domains are detached before its Worker is deleted.</li>
+      <li>Installer: pick Cloudflare's workers.dev address or a subdomain of one of your domains, from a list of the account's domains. The name is checked before anything is made, attached to Ownsend, and your passkey is registered there. The workers.dev address keeps working too.</li>
+      <li>Updating: Open Ownsend goes to the address your passkey was made on; the queue consumers step says when they were already in place.</li>
+      <li>Uninstall: Ownsend's custom domains are detached before its Worker is deleted.</li>
       <li>Needs attention: a send with no delivery event from Cloudflare yet is named as such, with how long it has waited, instead of "reconciliation is behind".</li>
       <li>A new social-share image in the site's style.</li>
     </ul>
@@ -398,15 +412,15 @@
     <h2>0.1.11 <span class="meta">· 9 December 2026</span></h2>
     <p>Uninstall in one click, and a dashboard that speaks plainly.</p>
     <ul>
-      <li>Uninstall: one button in Settings › System archives your apps, removes your domains (Courier deletes exactly what it created at Cloudflare), then opens the uninstall page for the Worker and its storage. One confirmation lists everything first; a step that fails says what was done and carries on when you try again.</li>
+      <li>Uninstall: one button in Settings › System archives your apps, removes your domains (Ownsend deletes exactly what it created at Cloudflare), then opens the uninstall page for the Worker and its storage. One confirmation lists everything first; a step that fails says what was done and carries on when you try again.</li>
       <li>Plain words: Cloudflare's DNS check codes, onboarding stages and send rejection codes read as sentences in alerts, the domain pages, the log and Needs attention.</li>
       <li>Apps list: the 24 h sent, delivered and bounced counts and the last send are filled in.</li>
       <li>Log: inbound rows name their domain; a message delivered to some recipients and refused for the rest reads “Partly delivered”; addresses are no longer cut short; on a phone the filters fold behind a Filters button.</li>
       <li>Webhooks: “Replay all dead” resends every event whose last delivery failed, up to 100 at a time, never one delivered since.</li>
-      <li>Domain page: on a phone the DNS records are cards; an existing record identical to the required one is not repeated; long names wrap at dots; the notice says what Courier is waiting for and when it last checked.</li>
-      <li>Settings: About and Uninstall say what holds for how your Courier was installed; the Access team shows only when you sign in through Access.</li>
+      <li>Domain page: on a phone the DNS records are cards; an existing record identical to the required one is not repeated; long names wrap at dots; the notice says what Ownsend is waiting for and when it last checked.</li>
+      <li>Settings: About and Uninstall say what holds for how your Ownsend was installed; the Access team shows only when you sign in through Access.</li>
       <li>The site: a new landing page, one header and footer on every page, and the uninstall page at <a href="https://install.ownsend.dev/uninstall/">/uninstall/</a>.</li>
-      <li>Database: one new index (migration 0004), applied by Update Courier and <code>npm run deploy</code>.</li>
+      <li>Database: one new index (migration 0004), applied by Update Ownsend and <code>npm run deploy</code>.</li>
     </ul>
     <p><a href="https://github.com/ownsend-dev/ownsend/releases/tag/v0.1.11">Release on GitHub</a></p>
   </section>
@@ -415,9 +429,9 @@
     <h2>0.1.10 <span class="meta">· 9 December 2026</span></h2>
     <p>Install with one Cloudflare sign-in, and update the same way.</p>
     <ul>
-      <li>Install with Cloudflare: <a href="https://install.ownsend.dev/install/">install.ownsend.dev/install</a> signs in with Cloudflare once, creates the Worker, database, storage, queues and Courier's own API token on your account, then hands you over to register a passkey. No GitHub copy, nothing to paste. It is now the recommended way to install.</li>
-      <li>Update with Cloudflare: the installer recognises a Courier it made and offers Update Courier, which applies the new database changes and uploads the new release. Data, passkeys, secrets and Courier's token are kept. Settings › About links to it.</li>
-      <li>Uninstall: no Access step on an account without Zero Trust; dead-letter queues that nothing reads are listed for you instead of deleted; the list of what stays is split by how Courier was installed.</li>
+      <li>Install with Cloudflare: <a href="https://install.ownsend.dev/install/">install.ownsend.dev/install</a> signs in with Cloudflare once, creates the Worker, database, storage, queues and Ownsend's own API token on your account, then hands you over to register a passkey. No GitHub copy, nothing to paste. It is now the recommended way to install.</li>
+      <li>Update with Cloudflare: the installer recognises a Ownsend it made and offers Update Ownsend, which applies the new database changes and uploads the new release. Data, passkeys, secrets and Ownsend's token are kept. Settings › About links to it.</li>
+      <li>Uninstall: no Access step on an account without Zero Trust; dead-letter queues that nothing reads are listed for you instead of deleted; the list of what stays is split by how Ownsend was installed.</li>
       <li>Domain page: with sends but no delivery event yet, it says the first event usually arrives within a minute instead of showing zero delivered.</li>
       <li>README: the install section covers the three ways (installer, deploy button, clone), with the clone install rewritten from a real run.</li>
       <li>The template typechecks on its own, without the installer.</li>
@@ -429,13 +443,13 @@
     <h2>0.1.9 <span class="meta">· 8 December 2026</span></h2>
     <p>A renamed project works end to end, a clearer first run, and an uninstall in one sign-in.</p>
     <ul>
-      <li>Renamed projects: the deploy form gives the queues the project's name (<code>courier-acme-events</code>). Courier now finds its queues by the Worker that consumes them, so subscribing a domain to its events, processing those events and telling which account the token should use all work under any project name.</li>
-      <li>Cloudflare token: when Courier cannot tell which account it runs in, it lists the token's accounts to choose from instead of asking for an id. The finish-install page keeps the pasted token for that retry.</li>
+      <li>Renamed projects: the deploy form gives the queues the project's name (<code>ownsend-acme-events</code>). Ownsend now finds its queues by the Worker that consumes them, so subscribing a domain to its events, processing those events and telling which account the token should use all work under any project name.</li>
+      <li>Cloudflare token: when Ownsend cannot tell which account it runs in, it lists the token's accounts to choose from instead of asking for an id. The finish-install page keeps the pasted token for that retry.</li>
       <li>Finish installing: choose a passkey or Cloudflare Access first; only that option's steps show, and the manual Access steps sit under "by hand".</li>
       <li>Add domain: a subdomain field in front of a list of the account's zones, with the resulting address shown as you type (<code>@</code> for the zone itself).</li>
       <li>Confirm drop: the button spins and stays off while Cloudflare applies the drop setting, with a countdown to the next try; the page moves on by itself. Overview no longer counts those confirmation probes as failed sends.</li>
       <li>Sending on the Workers Free plan: Cloudflare's 10208 error reads as the upgrade it asks for, and the drop probe stops on it at once.</li>
-      <li>Uninstall: Settings › Uninstall opens Courier's uninstall page, where one Cloudflare sign-in removes the Worker, its queues, database, KV, bucket and the Access application in front of it, after checking that no sending domain is left and that nothing else uses them. It lists what stays for you: the API tokens and your GitHub copy of this template.</li>
+      <li>Uninstall: Settings › Uninstall opens Ownsend's uninstall page, where one Cloudflare sign-in removes the Worker, its queues, database, KV, bucket and the Access application in front of it, after checking that no sending domain is left and that nothing else uses them. It lists what stays for you: the API tokens and your GitHub copy of this template.</li>
       <li>Smaller: the header's passkey label no longer changes its height; MX values wrap on narrow screens; the setup's test message no longer prints one letter per line.</li>
     </ul>
     <p><a href="https://github.com/ownsend-dev/ownsend/releases/tag/v0.1.9">Release on GitHub</a></p>
@@ -446,7 +460,7 @@
     <p>Fixes from the first end-to-end install on a fresh account.</p>
     <ul>
       <li>First-run setup: two crashes on a fresh install are fixed, one on opening the setup ("complete is not defined") and one on the sending-domain step ("back is not a function"). Installs whose setup was already complete never reached them.</li>
-      <li>Cloudflare token: when the token reaches several accounts, Courier picks the one it runs in (its job queue names the Worker that consumes it) instead of asking for the account id; it still asks when two accounts run a Worker of the same name. The account is remembered and pre-selected in the token link.</li>
+      <li>Cloudflare token: when the token reaches several accounts, Ownsend picks the one it runs in (its job queue names the Worker that consumes it) instead of asking for the account id; it still asks when two accounts run a Worker of the same name. The account is remembered and pre-selected in the token link.</li>
       <li>Access setup on an account where Zero Trust was never enabled says to pick a team name on the free plan, instead of blaming the token's permissions.</li>
       <li>Passkey installs: the ownership note on the first setup step speaks of passkeys and recovery, not of the Access policy.</li>
     </ul>
@@ -457,7 +471,7 @@
     <h2>0.1.7 <span class="meta">· 8 December 2026</span></h2>
     <p>A renamed project works.</p>
     <ul>
-      <li>The deploy form lets you rename the project (needed when a repository called <code>courier</code> exists already). Courier now learns its own Worker name from the workers.dev address, so the Access setup finds the Worker and the Email Routing catch-all points at the right script. The variable <code>WORKER_NAME</code> only matters for an install that never answers on workers.dev.</li>
+      <li>The deploy form lets you rename the project (needed when a repository called <code>ownsend</code> exists already). Ownsend now learns its own Worker name from the workers.dev address, so the Access setup finds the Worker and the Email Routing catch-all points at the right script. The variable <code>WORKER_NAME</code> only matters for an install that never answers on workers.dev.</li>
       <li>The template turns Preview URLs off: a preview address would have been remembered as the dashboard's and broken passkeys.</li>
     </ul>
     <p><a href="https://github.com/ownsend-dev/ownsend/releases/tag/v0.1.7">Release on GitHub</a></p>
@@ -467,7 +481,7 @@
     <h2>0.1.6 <span class="meta">· 8 December 2026</span></h2>
     <p>The deploy form asks only for the encryption key.</p>
     <ul>
-      <li>The template no longer declares <code>PUBLIC_HOST</code>: the deploy form made it a required field, and the hostname does not exist before the deploy. Courier remembers the host it is opened on; set the variable only when moving to a custom domain (Settings → Variables and Secrets).</li>
+      <li>The template no longer declares <code>PUBLIC_HOST</code>: the deploy form made it a required field, and the hostname does not exist before the deploy. Ownsend remembers the host it is opened on; set the variable only when moving to a custom domain (Settings → Variables and Secrets).</li>
     </ul>
     <p><a href="https://github.com/ownsend-dev/ownsend/releases/tag/v0.1.6">Release on GitHub</a></p>
   </section>
@@ -502,7 +516,7 @@
     <p>The first run is a claim page, and small fixes from a night of use through the owner MCP server.</p>
     <ul>
       <li>First run: one centred card without the dashboard around it, five steps in order: claim (the Access identity that owns the install, the address for alerts), Cloudflare token, sending domain, first app with its key shown once, and a test message sent with that key as <code>&lt;app&gt;@&lt;domain&gt;</code>. Once complete it hands over to the dashboard.</li>
-      <li>Domain onboarding: the stage result and the <code>run_domain_stage</code> tool report a pending probe retry as pending, not as a failure (Cloudflare refuses mail from a new sending domain for about its first minute; Courier retries on its own).</li>
+      <li>Domain onboarding: the stage result and the <code>run_domain_stage</code> tool report a pending probe retry as pending, not as a failure (Cloudflare refuses mail from a new sending domain for about its first minute; Ownsend retries on its own).</li>
       <li>Settings › Agents says the owner server does not send; each app's Keys tab shows how to connect an agent with that app's key. The Receiving tab's refusal is its own line; disabled buttons keep readable text on hover; dropdown lists fit their field.</li>
     </ul>
     <p><a href="https://github.com/ownsend-dev/ownsend/releases/tag/v0.1.3">Release on GitHub</a></p>
@@ -519,10 +533,10 @@
       <li>The RFC <code>Message-ID</code> Cloudflare assigns to outbound mail is returned as <code>message_id</code> by <code>POST /api/emails</code> and carried in every <code>email.*</code> event, so replies can thread.</li>
       <li>A send Cloudflare refused because one recipient is suppressed now reads as a refused request on every recipient row, instead of marking each address suppressed.</li>
       <li>MCP server for the owner at <code>POST /mcp/owner</code>: the dashboard as tools (overview, log search, emails and inbound in full, apps, domains, suppressions, alerts, deliveries) and, with the operate scope, what its forms do: pause/resume, suppress, replay, acknowledge, add and onboard domains, receiving and rules, create and configure apps, keys, webhook secrets, archive. MCP clients connect through OAuth (consent page behind Access, read-only or read-and-operate) or with a token from Settings › Agents. One migration, applied by the deploy.</li>
-      <li>MCP server for apps at <code>POST /mcp</code> (stateless Streamable HTTP, the app key as bearer): <code>send_email</code>, <code>get_email</code>, <code>list_emails</code>, <code>get_inbound</code>. One <code>claude mcp add</code> line and an agent sends and reads mail through Courier.</li>
-      <li>The finish-install page sets up Cloudflare Access for you: one token (Access Apps and Policies Edit, Access Organizations Read, Workers Scripts Edit) and your email, and Courier creates the application, the allow policy and the two secrets, then drops the token. Each refusal names the step and the permission; the manual steps stay as the fallback.</li>
+      <li>MCP server for apps at <code>POST /mcp</code> (stateless Streamable HTTP, the app key as bearer): <code>send_email</code>, <code>get_email</code>, <code>list_emails</code>, <code>get_inbound</code>. One <code>claude mcp add</code> line and an agent sends and reads mail through Ownsend.</li>
+      <li>The finish-install page sets up Cloudflare Access for you: one token (Access Apps and Policies Edit, Access Organizations Read, Workers Scripts Edit) and your email, and Ownsend creates the application, the allow policy and the two secrets, then drops the token. Each refusal names the step and the permission; the manual steps stay as the fallback.</li>
       <li>The database size is measured through Cloudflare's D1 API when the token has <strong>D1: Read</strong> (now part of the token link), which arms the storage guard: alert at 7 GB, bodies stop at 8, sends stop at 9. Settings says when it is not measured and why.</li>
-      <li>README and landing page say what Courier costs, with Cloudflare's published prices.</li>
+      <li>README and landing page say what Ownsend costs, with Cloudflare's published prices.</li>
       <li>Site: query-led landing page with structured data and an Open Graph image; <a href="/vs/resend/">vs Resend</a> and <a href="/vs/flowmails/">vs Flowmails</a>; guides on <a href="/guides/send-email-from-cloudflare-workers/">sending from Workers</a> and <a href="/guides/cloudflare-email-routing-to-webhook/">routing inbound mail to a webhook</a>; code panels with copy buttons; this changelog.</li>
     </ul>
     <p><a href="https://github.com/ownsend-dev/ownsend/releases/tag/v0.1.2">Release on GitHub</a></p>
@@ -539,7 +553,7 @@
       <li>Rules: a removed rule stays visible, struck through, until Save; a webhook rule whose app has no webhook shows its effective action, Store.</li>
       <li>Webhook URLs on workers.dev are refused up front: Cloudflare blocks Worker-to-Worker calls there (error 1042).</li>
       <li>Reconcile job: the analytics query used a wrong filter name and never ran; fixed.</li>
-      <li>Public <a href="/docs/api/">API reference</a>; README: one Courier per account, uninstall steps.</li>
+      <li>Public <a href="/docs/api/">API reference</a>; README: one Ownsend per account, uninstall steps.</li>
     </ul>
     <p><a href="https://github.com/ownsend-dev/ownsend/releases/tag/v0.1.1">Release on GitHub</a></p>
   </section>
