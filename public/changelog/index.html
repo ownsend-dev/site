@@ -46,6 +46,20 @@
     <p class="lead">One entry per release, newest first. Upgrading: installed with Cloudflare, open <a href="https://install.ownsend.dev/install/">the installer</a> and choose Update now (the dashboard's Update Ownsend button opens it); made with the deploy button, pull the tag from the template into your copy and Workers Builds deploys it; from a clone, pull and run <code>npm run deploy</code>.</p>
   </section>
 
+  <section id="v0-1-40">
+    <h2>0.1.40 <span class="meta">· 17 December 2026</span></h2>
+    <p>One name everywhere, and two fixes.</p>
+    <ul>
+      <li>Everything Ownsend creates on your account is now named after it. The Worker, the database, the bucket and the KV namespace are <code>ownsend</code>; the queues are <code>ownsend-events</code> and <code>ownsend-jobs</code>. <a href="/docs/mcp/owner/">Agents</a> ask for <code>ownsend.read</code> and <code>ownsend.operate</code>, the system app sends from <code>ownsend@&lt;your domain&gt;</code>, and the installer's token is called "Ownsend (&lt;worker&gt;, installer)". <a href="/docs/run/self-hosting/">What is on your account</a> lists them.</li>
+      <li>An install made with an earlier version is not updated in place by this one. Its queues, database, bucket and KV namespace have the earlier names, and the installer no longer looks for those: rename them at Cloudflare first, or the installer will not recognise the install.</li>
+      <li>After the update you sign in once more. API keys, webhooks and the connections your agents already have keep working.</li>
+      <li>Two emails sent less than a minute apart no longer open a "no delivery events" <a href="/docs/run/alerts/">alert</a> an hour later, for mail that was delivered.</li>
+      <li>A <code>D1: Read</code> failed line on the Cloudflare token is asked again once a day, so it clears by itself once Cloudflare accepts the token or the permission is added.</li>
+      <li>No database migration in this release.</li>
+    </ul>
+    <p><a href="https://github.com/ownsend-dev/ownsend/releases/tag/v0.1.40">Release on GitHub</a></p>
+  </section>
+
   <section id="v0-1-39">
     <h2>0.1.39 <span class="meta">· 15 December 2026</span></h2>
     <p>One fix for new installs.</p>
