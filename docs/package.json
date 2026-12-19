@@ -20,7 +20,7 @@
   },
   "devDependencies": {
     "@types/node": "22.20.8",
-    "ownsend": "0.2.0",
+    "ownsend": "0.2.1",
     "typescript": "7.0.2"
   }
 }

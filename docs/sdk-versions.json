@@ -1,5 +1,5 @@
 {
-  "typescript": {"repo": "ownsend-dev/ownsend-node", "ref": "v0.2.0", "title": "TypeScript SDK", "install": "npm install ownsend", "slug": "typescript", "order": 1},
-  "go": {"repo": "ownsend-dev/ownsend-go", "ref": "v0.2.0", "title": "Go SDK", "install": "go get github.com/ownsend-dev/ownsend-go", "slug": "go", "order": 2},
-  "python": {"repo": "ownsend-dev/ownsend-python", "ref": "v0.1.0", "title": "Python SDK", "install": "pip install ownsend", "slug": "python", "order": 3}
+  "typescript": {"repo": "ownsend-dev/ownsend-node", "ref": "v0.2.1", "title": "TypeScript SDK", "install": "npm install ownsend", "slug": "typescript", "order": 1},
+  "go": {"repo": "ownsend-dev/ownsend-go", "ref": "v0.2.1", "title": "Go SDK", "install": "go get github.com/ownsend-dev/ownsend-go", "slug": "go", "order": 2},
+  "python": {"repo": "ownsend-dev/ownsend-python", "ref": "v0.1.1", "title": "Python SDK", "install": "pip install ownsend", "slug": "python", "order": 3}
 }
